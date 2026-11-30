@@ -5,7 +5,6 @@ const app = express();
 
 app.use(express.json());
 
-// Sécurité : sert uniquement index.html sans exposer serveur.js ni catalogue.json
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -43,7 +42,7 @@ function normaliser(texte) {
     .replace(/\b2000\s*ml\b/g, '2l')
     .replace(/\b1000\s*ml\b/g, '1l')
     .replace(/\b1000\s*g\b/g, '1kg')
-    .replace(/(\d)\s*(%|l|ml|g|kg|un|lb)\b/g, '$1$2')
+    .replace(/(\d)\s*(%|l|ml|g|kg|un|lb|pk)\b/g, '$1$2')
     .replace(/[^a-z0-9%.\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -65,10 +64,22 @@ function contientTousLesMotsStrict(requete, texteProduit) {
   const motsTitre = normaliser(texteProduit).split(' ').filter(Boolean);
   if (motsReq.length === 0) return false;
 
+  const estRequeteOeufs = motsReq.some(m => m === 'oeuf' || m === 'oeufs');
+
   return motsReq.every(mr => {
     if (mr === 'oeuf' || mr === 'oeufs') {
       return motsTitre.some(mt => mt === 'oeuf' || mt === 'oeufs');
     }
+    // Nombre pur (ex: "12" dans "oeufs 12") -> accepte "12", "12un", "12gros" ou "douzaine" pour les oeufs
+    if (/^\d+$/.test(mr)) {
+      const matchNombre = motsTitre.some(mt => mt === mr || new RegExp(`^${mr}[a-z]+$`).test(mt));
+      if (matchNombre) return true;
+      if (mr === '12' && estRequeteOeufs) {
+        return motsTitre.some(mt => mt === 'douzaine' || mt === '1douz');
+      }
+      return false;
+    }
+    // Nombre avec unité (ex: "2l", "2%", "454g")
     if (/^\d/.test(mr)) {
       return motsTitre.some(mt => mt === mr);
     }
@@ -87,10 +98,8 @@ function estCoherent(requete, titreProduit) {
   const motsReq = q.split(' ').filter(Boolean);
   if (motsReq.length === 0) return true;
 
-  // 1. Respect strict de la marque, du format et de tous les mots demandés
   if (!contientTousLesMotsStrict(q, t)) return false;
 
-  // 1b. RÈGLE DE NÉGATION ("non salé" vs "salé", "sans lactose" vs "lactose", "sans sucre" vs "sucre")
   for (const mr of motsReq) {
     if (mr.length >= 3 && !/^\d/.test(mr) && mr !== 'sans' && mr !== 'non') {
       const regexNegation = new RegExp(`\\b(non|sans)\\s+${mr}\\b`);
@@ -100,7 +109,6 @@ function estCoherent(requete, titreProduit) {
     }
   }
 
-  // 2. Cloisonnement des familles alimentaires et produits non alimentaires
   const interditsGlobaux = [
     'chien', 'chiens', 'chat', 'chats', 'whiskas', 'pedigree', 'friskies', 'purina',
     'vegetal', 'vegetale', 'vegetaux', 'vegetalien', 'vegan', 'sans viande', 'simili',
@@ -121,13 +129,11 @@ function estCoherent(requete, titreProduit) {
     if (!q.includes(mot) && new RegExp(`\\b${mot}\\b`).test(t)) return false;
   }
 
-  // Exclut les offres ambiguës avec "ou" (ex: "panais ou coeur de céleri")
   if (!/\bou\b/.test(q) && /\bou\b/.test(t)) return false;
 
   const motPrincipal = motsReq.find(m => m.length > 2 && !/^\d/.test(m) && !marquesConnues.has(m)) || motsReq[0];
   const racine = corrigerMot(motPrincipal);
 
-  // 3. Rejette les plats/saveurs où l'aliment est un ingrédient secondaire ("au chocolat", "aux bananes")
   const regexPrepositionAvant = new RegExp(`\\b(au|aux|a la|a l|avec|saveur|gout|pour)\\b.*\\b${racine}`);
   if (regexPrepositionAvant.test(t) && !/\b(au|aux|a la|a l|avec|saveur|gout|pour)\b/.test(q)) {
     return false;
@@ -138,7 +144,6 @@ function estCoherent(requete, titreProduit) {
     return false;
   }
 
-  // 4. Règle des dérivés ("beurre D'arachide", "lait DE coco")
   const matchDerive = t.match(new RegExp(`\\b${racine}s?\\s+(de|d)\\s+([a-z]+)`));
   if (matchDerive) {
     const qual = matchDerive[2];
@@ -148,7 +153,6 @@ function estCoherent(requete, titreProduit) {
     }
   }
 
-  // 5. Contenants/coupes valides avant "de / d" ("coeurs de céleri", "poitrines de poulet", "sac de pommes")
   const matchContenant = t.match(new RegExp(`\\b([a-z0-9%]+)\\s+(de|d)\\s+${racine}`));
   if (matchContenant && !t.startsWith(racine)) {
     const avant = matchContenant[1];
@@ -158,7 +162,6 @@ function estCoherent(requete, titreProduit) {
     }
   }
 
-  // 6. Filtres de cohérence par famille
   if (racine === 'lait') {
     const fauxLaits = ['evapore', 'condense', 'poudre', 'babeurre', 'infantile'];
     if (!fauxLaits.some(f => q.includes(f)) && fauxLaits.some(f => new RegExp(`\\b${f}\\b`).test(t))) return false;
@@ -204,7 +207,6 @@ function prixEstValide(prix, nomProduit) {
   return true;
 }
 
-// Trie les offres : si le client écrit "pommes" au pluriel (sans "1"), privilégie les sacs/formats en lb/kg avant le fruit à l'unité
 function trierOffres(offres, requete) {
   const q = normaliser(requete);
   const cherchePommesEnSac = /\bpommes\b/.test(q) && !/\b1\b/.test(q);
@@ -325,9 +327,12 @@ async function analyserUnArticle(articleBrut, cp, exclureEnLigne, magasinsActifs
 }
 
 app.post('/api/calculer', async (req, res) => {
-  const { codePostal, articles, exclureEnLigne, inclureCostco } = req.body;
+  const { codePostal, articles, exclureEnLigne, inclureCostco, magasinsSelectionnes } = req.body;
   const cp = (codePostal || 'J8B1A1').replace(/\s+/g, '').toUpperCase();
-  const magasinsActifs = magasinsPrincipaux.filter(m => inclureCostco !== false || m !== 'Costco');
+
+  let magasinsActifs = Array.isArray(magasinsSelectionnes) && magasinsSelectionnes.length > 0
+    ? magasinsPrincipaux.filter(m => magasinsSelectionnes.includes(m))
+    : magasinsPrincipaux.filter(m => inclureCostco !== false || m !== 'Costco');
 
   try {
     const resultats = await Promise.all(
