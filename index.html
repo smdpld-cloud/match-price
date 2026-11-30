@@ -23,11 +23,14 @@
     .trial-banner.expired { background: #450a0a; border-color: #ef4444; color: #fecaca; }
 
     .card { background: #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; border: 1px solid #334155; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
     input, textarea { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; padding: 12px; font-size: 1rem; }
     input:focus, textarea:focus { outline: none; border-color: #38bdf8; }
-    .cp-input { width: 160px; text-transform: uppercase; font-weight: bold; }
+    .cp-input { width: 155px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
+    .secteur-badge { font-size: 0.8rem; color: #34d399; margin-top: 5px; font-weight: 600; min-height: 18px; }
+    .secteur-badge.warn { color: #fbbf24; }
     textarea { width: 100%; height: 130px; resize: vertical; line-height: 1.5; }
+    .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 240px; padding-top: 16px; }
     .checkbox-label { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.92rem; cursor: pointer; }
 
     /* LISTES ENREGISTRÉES */
@@ -98,7 +101,7 @@
     .paywall-card h2 { color: #38bdf8; margin-top: 0; }
     .paywall-price { font-size: 2.2rem; font-weight: 900; color: #10b981; margin: 12px 0; }
 
-    /* MODALE PLEIN ÉCRAN (CLIC / DOIGT SUR LA PHOTO) */
+    /* MODALE PLEIN ÉCRAN */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-card { background: #ffffff; color: #0f172a; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
     .modal-store { background: #0f172a; color: #38bdf8; display: inline-block; padding: 6px 16px; border-radius: 99px; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
@@ -151,14 +154,19 @@
            ========================================== -->
       <div id="pageComparateur">
         <div class="card">
-          <div class="row" style="align-items: center;">
+          <div class="row" style="align-items: flex-start;">
             <div>
               <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:4px;">Code postal</label>
-              <input type="text" id="codePostal" class="cp-input" value="J8B 1A1" placeholder="Ex: H2X 1Y4">
+              <input type="text" id="codePostal" class="cp-input" maxlength="7" placeholder="Ex: J8B 1A1" oninput="gererSaisieCodePostal(this)">
+              <div id="infoSecteurCP" class="secteur-badge">📍 Laurentides</div>
             </div>
-            <div style="flex:1; min-width: 220px; padding-top: 20px;">
+            <div class="checkbox-group">
               <label class="checkbox-label">
-                <input type="checkbox" id="exclureEnLigne" checked>
+                <input type="checkbox" id="inclureCostco" checked onchange="sauvegarderPreferences()">
+                Inclure Costco (carte de membre requise)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="exclureEnLigne" checked onchange="sauvegarderPreferences()">
                 Exclure les commandes en ligne (ex: Fermes Lufa)
               </label>
             </div>
@@ -296,8 +304,75 @@ pain</textarea>
     let donneesActuelles = null;
     let magasinSelectionne = null;
     let listeValidee = null;
+    let preuvesCache = [];
 
     const SEPT_JOURS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    // ==========================================
+    // 0. GESTION DU CODE POSTAL & SECTEUR QUÉBEC
+    // ==========================================
+    function detecterSecteurQuebec(cp) {
+      const propre = (cp || '').replace(/\s+/g, '').toUpperCase();
+      if (propre.length < 3) return { valide: false, texte: '⚠️ Entre ton code postal (ex: J8B 1A1)' };
+
+      const fsa = propre.slice(0, 3);
+      const lettre = fsa[0];
+
+      if (/^J8[A-H]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Sainte-Adèle / Saint-Sauveur' };
+      if (/^J8[L-Z]|^J0T/.test(fsa)) return { valide: true, texte: '📍 Secteur : Sainte-Agathe / Mont-Tremblant' };
+      if (/^J7[Y-Z]|^J5[L-R]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Saint-Jérôme / Mirabel' };
+      if (/^J7[A-X]|^J6[W-Z]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Rive-Nord (Blainville / Terrebonne)' };
+      if (/^H7/.test(fsa)) return { valide: true, texte: '📍 Secteur : Laval' };
+      if (lettre === 'H') return { valide: true, texte: '📍 Secteur : Grand Montréal' };
+      if (/^J4|^J3/.test(fsa)) return { valide: true, texte: '📍 Secteur : Rive-Sud / Montérégie' };
+      if (lettre === 'G') return { valide: true, texte: '📍 Secteur : Québec / Est du Québec' };
+      if (lettre === 'J') return { valide: true, texte: '📍 Secteur : Laurentides / Lanaudière / Estrie' };
+      return { valide: true, texte: '📍 Secteur : Canada (' + fsa + ')' };
+    }
+
+    function gererSaisieCodePostal(inputEl) {
+      let brut = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (brut.length > 3) {
+        inputEl.value = brut.slice(0, 3) + ' ' + brut.slice(3);
+      } else {
+        inputEl.value = brut;
+      }
+
+      const info = detecterSecteurQuebec(inputEl.value);
+      const badge = document.getElementById('infoSecteurCP');
+      badge.innerText = info.texte;
+      badge.classList.toggle('warn', !info.valide);
+
+      sauvegarderPreferences();
+    }
+
+    function sauvegarderPreferences() {
+      const prefs = {
+        codePostal: document.getElementById('codePostal').value.trim(),
+        inclureCostco: document.getElementById('inclureCostco').checked,
+        exclureEnLigne: document.getElementById('exclureEnLigne').checked
+      };
+      localStorage.setItem('matchprice_prefs', JSON.stringify(prefs));
+    }
+
+    function chargerPreferences() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem('matchprice_prefs') || '{}');
+        const cpEl = document.getElementById('codePostal');
+        cpEl.value = prefs.codePostal || 'J8B 1A1';
+        if (typeof prefs.inclureCostco === 'boolean') {
+          document.getElementById('inclureCostco').checked = prefs.inclureCostco;
+        }
+        if (typeof prefs.exclureEnLigne === 'boolean') {
+          document.getElementById('exclureEnLigne').checked = prefs.exclureEnLigne;
+        }
+        gererSaisieCodePostal(cpEl);
+      } catch {
+        const cpEl = document.getElementById('codePostal');
+        cpEl.value = 'J8B 1A1';
+        gererSaisieCodePostal(cpEl);
+      }
+    }
 
     // ==========================================
     // 1. NAVIGATION ENTRE LES 2 VUES
@@ -437,6 +512,18 @@ pain</textarea>
       'poulet': ['poitrines de poulet', 'cuisses de poulet', 'poulet entier', 'hauts de cuisse']
     };
 
+    function enregistrerPreuve(data) {
+      const idx = preuvesCache.length;
+      preuvesCache.push(data);
+      return idx;
+    }
+
+    function ouvrirPreuveIndex(idx) {
+      const p = preuvesCache[idx];
+      if (!p) return;
+      ouvrirImage(p.magasin, p.titre, p.prix, p.image, p.type, p.valideJusqua);
+    }
+
     function ouvrirImage(magasin, titre, prix, image, type, valideJusqua) {
       const badgeEl = document.getElementById('modalMagasin');
       const cpAffiche = donneesActuelles ? donneesActuelles.codePostal : document.getElementById('codePostal').value;
@@ -510,12 +597,17 @@ pain</textarea>
       if (!verifierEtatEssai()) return;
 
       const btn = document.getElementById('btnCalculer');
-      const codePostal = document.getElementById('codePostal').value;
+      const codePostal = document.getElementById('codePostal').value.trim();
+      const inclureCostco = document.getElementById('inclureCostco').checked;
       const exclureEnLigne = document.getElementById('exclureEnLigne').checked;
       const articles = document.getElementById('listeInput').value.split('\n').filter(l => l.trim() !== '');
 
+      if (codePostal.replace(/\s+/g, '').length < 3) {
+        return alert('Entre un code postal valide (ex: J8B 1A1) pour comparer les prix de ton secteur !');
+      }
       if (articles.length === 0) return alert('Ajoute au moins un article !');
 
+      sauvegarderPreferences();
       btn.disabled = true;
       btn.innerText = '⏳ Recherche des meilleurs prix en cours...';
 
@@ -523,7 +615,7 @@ pain</textarea>
         const res = await fetch('/api/calculer', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codePostal, articles, exclureEnLigne })
+          body: JSON.stringify({ codePostal, articles, exclureEnLigne, inclureCostco })
         });
         donneesActuelles = await res.json();
         magasinSelectionne = null;
@@ -552,7 +644,9 @@ pain</textarea>
       }, 1200);
     }
 
-    function choisirOptionMagasin(indexArticle, magasin, nouvelIndex) {
+    function choisirOptionMagasin(indexArticle, idxMagasin, nouvelIndex) {
+      const magasin = donneesActuelles.magasinsPrincipaux[idxMagasin];
+      if (!magasin) return;
       donneesActuelles.details[indexArticle].indexChoixMagasin[magasin] = nouvelIndex;
       afficherTout();
     }
@@ -562,13 +656,11 @@ pain</textarea>
       afficherTout();
     }
 
-    function selectionnerMagasin(magasin) {
-      magasinSelectionne = magasin;
+    function selectionnerMagasinIdx(idxMag) {
+      const mag = donneesActuelles.magasinsPrincipaux[idxMag];
+      if (!mag) return;
+      magasinSelectionne = mag;
       afficherTout();
-    }
-
-    function echapperQuote(str) {
-      return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
     function echapperHtml(str) {
@@ -576,10 +668,13 @@ pain</textarea>
     }
 
     function afficherTout() {
-      const { magasinsPrincipaux, details } = donneesActuelles;
+      preuvesCache = [];
+      const inclureCostco = document.getElementById('inclureCostco').checked;
+      const magasinsFiltres = (donneesActuelles.magasinsPrincipaux || []).filter(m => inclureCostco || m.toLowerCase() !== 'costco');
+      const details = donneesActuelles.details || [];
       const nbTotalDemande = details.length;
 
-      const classement = magasinsPrincipaux.map(magasin => {
+      const classement = magasinsFiltres.map(magasin => {
         let total = 0;
         let trouves = 0;
         const manquants = [];
@@ -602,9 +697,15 @@ pain</textarea>
       });
 
       const gagnant = classement[0];
+      if (!gagnant) return;
+
       const comparables = classement.filter(m => m.trouves === gagnant.trouves);
       const plusCher = comparables[comparables.length - 1] || gagnant;
-      if (!magasinSelectionne) magasinSelectionne = gagnant.magasin;
+      if (!magasinSelectionne || !magasinsFiltres.includes(magasinSelectionne)) {
+        magasinSelectionne = gagnant.magasin;
+      }
+
+      const idxMagSelectionne = donneesActuelles.magasinsPrincipaux.indexOf(magasinSelectionne);
 
       document.getElementById('m1GagnantNom').innerText = '🏆 ' + gagnant.magasin;
       document.getElementById('m1GagnantPrix').innerText = gagnant.total.toFixed(2) + ' $';
@@ -618,14 +719,15 @@ pain</textarea>
       }
 
       document.getElementById('m1ListeMagasins').innerHTML = classement.map((m, i) => {
+        const idxOrig = donneesActuelles.magasinsPrincipaux.indexOf(m.magasin);
         const estIncomplet = m.trouves < nbTotalDemande;
         const infoManquant = estIncomplet
-          ? `<span style="font-size:0.78rem; color:#fbbf24; margin-left:8px;">⚠️ ${m.trouves}/${nbTotalDemande} (manque : ${m.manquants.join(', ')})</span>`
+          ? `<span style="font-size:0.78rem; color:#fbbf24; margin-left:8px;">⚠️ ${m.trouves}/${nbTotalDemande} (manque : ${echapperHtml(m.manquants.join(', '))})</span>`
           : `<span style="font-size:0.78rem; color:#34d399; margin-left:8px;">✓ ${m.trouves}/${nbTotalDemande}</span>`;
 
         return `
-          <div class="store-row ${m.magasin === magasinSelectionne ? 'selected' : ''}" onclick="selectionnerMagasin('${m.magasin}')">
-            <span><strong>#${i + 1} ${m.magasin}</strong>${infoManquant} ${m.magasin === magasinSelectionne ? '👈' : ''}</span>
+          <div class="store-row ${m.magasin === magasinSelectionne ? 'selected' : ''}" onclick="selectionnerMagasinIdx(${idxOrig})">
+            <span><strong>#${i + 1} ${echapperHtml(m.magasin)}</strong>${infoManquant} ${m.magasin === magasinSelectionne ? '👈' : ''}</span>
             <span style="font-weight:700; color:${i === 0 ? '#34d399' : (estIncomplet ? '#94a3b8' : '#f8fafc')}">${m.total.toFixed(2)} $</span>
           </div>
         `;
@@ -646,8 +748,8 @@ pain</textarea>
                 <div class="item-left">
                   <div class="thumb-placeholder">❓</div>
                   <div>
-                    <div style="font-weight:700;">${item.article} <span class="badge reg">Non disponible</span></div>
-                    <div style="font-size:0.85rem; color:#94a3b8;">Pas encore dans le catalogue pour ${magasinSelectionne}</div>
+                    <div style="font-weight:700;">${echapperHtml(item.article)} <span class="badge reg">Non disponible</span></div>
+                    <div style="font-size:0.85rem; color:#94a3b8;">Pas disponible dans ce format/marque chez ${echapperHtml(magasinSelectionne)}</div>
                   </div>
                 </div>
                 <div style="font-size:1rem; font-weight:700; color:#64748b;">—</div>
@@ -658,21 +760,29 @@ pain</textarea>
 
         const estSpecial = choix.type === 'SPÉCIAL';
         const badgeClass = estSpecial ? 'special' : 'reg';
+        const idxPreuve = enregistrerPreuve({
+          magasin: magasinSelectionne,
+          titre: choix.titre,
+          prix: choix.prix,
+          image: choix.image || '',
+          type: choix.type,
+          valideJusqua: choix.valideJusqua || ''
+        });
 
         const visuelHtml = choix.image
-          ? `<img src="${choix.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirImage('${echapperQuote(magasinSelectionne)}', '${echapperQuote(choix.titre)}', ${choix.prix}, '${choix.image}', '${choix.type}', '${choix.valideJusqua}')">`
+          ? `<img src="${choix.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🛒</div>`;
 
         const boutonPreuve = (estSpecial && choix.image)
-          ? `<button class="btn-proof" onclick="ouvrirImage('${echapperQuote(magasinSelectionne)}', '${echapperQuote(choix.titre)}', ${choix.prix}, '${choix.image}', '${choix.type}', '${choix.valideJusqua}')">📸 Voir la circulaire</button>`
+          ? `<button class="btn-proof" onclick="ouvrirPreuveIndex(${idxPreuve})">📸 Voir la circulaire</button>`
           : '';
 
         const autresHtml = options
           .map((opt, idxOpt) => ({ opt, idxOpt }))
           .filter(x => x.idxOpt !== idxChoix)
           .map(x => `
-            <div class="alt-item" onclick="choisirOptionMagasin(${idxArt}, '${magasinSelectionne}', ${x.idxOpt})">
-              <span>↳ Choisir plutôt : <strong>${x.opt.titre}</strong> (${x.opt.type})${x.opt.prixUnitaire ? ` — <span style="color:#64748b;">${x.opt.prixUnitaire}</span>` : ''}</span>
+            <div class="alt-item" onclick="choisirOptionMagasin(${idxArt}, ${idxMagSelectionne}, ${x.idxOpt})">
+              <span>↳ Choisir plutôt : <strong>${echapperHtml(x.opt.titre)}</strong> (${x.opt.type})${x.opt.prixUnitaire ? ` — <span style="color:#64748b;">${echapperHtml(x.opt.prixUnitaire)}</span>` : ''}</span>
               <span style="font-weight:700; color:#38bdf8;">${x.opt.prix.toFixed(2)} $</span>
             </div>
           `).join('');
@@ -683,9 +793,9 @@ pain</textarea>
               <div class="item-left">
                 ${visuelHtml}
                 <div>
-                  <div style="font-weight:700;">${item.article} <span class="badge ${badgeClass}">${choix.type}</span></div>
-                  <div style="font-size:0.9rem; color:#e2e8f0;"><strong>${choix.titre}</strong></div>
-                  ${choix.prixUnitaire ? `<div class="unit-price">${choix.prixUnitaire}</div>` : ''}
+                  <div style="font-weight:700;">${echapperHtml(item.article)} <span class="badge ${badgeClass}">${choix.type}</span></div>
+                  <div style="font-size:0.9rem; color:#e2e8f0;"><strong>${echapperHtml(choix.titre)}</strong></div>
+                  ${choix.prixUnitaire ? `<div class="unit-price">${echapperHtml(choix.prixUnitaire)}</div>` : ''}
                   ${boutonPreuve}
                 </div>
               </div>
@@ -698,30 +808,69 @@ pain</textarea>
 
       // Mode 2 : Chasseur d'aubaines
       let totalOpt = 0;
-      document.getElementById('m2ListeArticles').innerHTML = details.map((item, idxArt) => {
-        const options = item.optionsGlobales || [];
-        const idxChoix = item.indexChoixGlobal || 0;
-        const g = options[idxChoix];
-        if (!g) return '';
+      let trouvesOpt = 0;
+      let totalOptSurArticlesGagnant = 0;
 
+      document.getElementById('m2ListeArticles').innerHTML = details.map((item, idxArt) => {
+        const optionsBrutes = item.optionsGlobales || [];
+        const options = optionsBrutes
+          .map((opt, idxOrig) => ({ opt, idxOrig }))
+          .filter(x => inclureCostco || (x.opt.magasin || '').toLowerCase() !== 'costco');
+
+        const idxGlobalOrig = item.indexChoixGlobal || 0;
+        const selection = options.find(x => x.idxOrig === idxGlobalOrig) || options[0];
+
+        if (!selection) {
+          return `
+            <div class="item-block">
+              <div class="item-main">
+                <div class="item-left">
+                  <div class="thumb-placeholder">❓</div>
+                  <div>
+                    <div style="font-weight:700;">${echapperHtml(item.article)} <span class="badge reg">Non trouvé</span></div>
+                    <div style="font-size:0.85rem; color:#94a3b8;">Aucune correspondance dans les bannières sélectionnées</div>
+                  </div>
+                </div>
+                <div style="font-size:1rem; font-weight:700; color:#64748b;">—</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const g = selection.opt;
         totalOpt += g.prix;
+        trouvesOpt++;
+
+        const optsGagnant = item.optionsParMagasin[gagnant.magasin] || [];
+        const idxGagnant = item.indexChoixMagasin[gagnant.magasin] || 0;
+        if (optsGagnant[idxGagnant]) {
+          totalOptSurArticlesGagnant += g.prix;
+        }
+
         const estSpecial = g.type === 'SPÉCIAL';
         const badgeClass = estSpecial ? 'special' : 'reg';
+        const idxPreuve = enregistrerPreuve({
+          magasin: g.magasin,
+          titre: g.titre,
+          prix: g.prix,
+          image: g.image || '',
+          type: g.type,
+          valideJusqua: g.valideJusqua || ''
+        });
 
         const visuelHtml = g.image
-          ? `<img src="${g.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirImage('${echapperQuote(g.magasin)}', '${echapperQuote(g.titre)}', ${g.prix}, '${g.image}', '${g.type}', '${g.valideJusqua}')">`
+          ? `<img src="${g.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🏷️</div>`;
 
         const boutonPreuve = (estSpecial && g.image)
-          ? `<button class="btn-proof" onclick="ouvrirImage('${echapperQuote(g.magasin)}', '${echapperQuote(g.titre)}', ${g.prix}, '${g.image}', '${g.type}', '${g.valideJusqua}')">📸 Prouver à la caisse (Price Match)</button>`
+          ? `<button class="btn-proof" onclick="ouvrirPreuveIndex(${idxPreuve})">📸 Prouver à la caisse (Price Match)</button>`
           : '';
 
         const autresHtml = options
-          .map((opt, idxOpt) => ({ opt, idxOpt }))
-          .filter(x => x.idxOpt !== idxChoix)
+          .filter(x => x.idxOrig !== selection.idxOrig)
           .map(x => `
-            <div class="alt-item" onclick="choisirOptionGlobal(${idxArt}, ${x.idxOpt})">
-              <span>↳ Choisir plutôt : <strong>${x.opt.titre}</strong> chez <strong>${x.opt.magasin}</strong> (${x.opt.type})${x.opt.prixUnitaire ? ` — <span style="color:#64748b;">${x.opt.prixUnitaire}</span>` : ''}</span>
+            <div class="alt-item" onclick="choisirOptionGlobal(${idxArt}, ${x.idxOrig})">
+              <span>↳ Choisir plutôt : <strong>${echapperHtml(x.opt.titre)}</strong> chez <strong>${echapperHtml(x.opt.magasin)}</strong> (${x.opt.type})${x.opt.prixUnitaire ? ` — <span style="color:#64748b;">${echapperHtml(x.opt.prixUnitaire)}</span>` : ''}</span>
               <span style="font-weight:700; color:#38bdf8;">${x.opt.prix.toFixed(2)} $</span>
             </div>
           `).join('');
@@ -732,9 +881,9 @@ pain</textarea>
               <div class="item-left">
                 ${visuelHtml}
                 <div>
-                  <div style="font-weight:700; font-size:1.05rem;">${item.article} <span class="badge ${badgeClass}">${g.type}</span></div>
-                  <div style="font-size:0.9rem; color:#e2e8f0;">Chez <strong>${g.magasin}</strong> — ${g.titre}</div>
-                  ${g.prixUnitaire ? `<div class="unit-price">${g.prixUnitaire}</div>` : ''}
+                  <div style="font-weight:700; font-size:1.05rem;">${echapperHtml(item.article)} <span class="badge ${badgeClass}">${g.type}</span></div>
+                  <div style="font-size:0.9rem; color:#e2e8f0;">Chez <strong>${echapperHtml(g.magasin)}</strong> — ${echapperHtml(g.titre)}</div>
+                  ${g.prixUnitaire ? `<div class="unit-price">${echapperHtml(g.prixUnitaire)}</div>` : ''}
                   ${boutonPreuve}
                 </div>
               </div>
@@ -746,9 +895,13 @@ pain</textarea>
       }).join('');
 
       document.getElementById('m2TotalPrix').innerText = totalOpt.toFixed(2) + ' $';
-      const ecoVsBest = Math.max(0, gagnant.total - totalOpt).toFixed(2);
-      const ecoVsMax = Math.max(0, plusCher.total - totalOpt).toFixed(2);
-      document.getElementById('m2Economie').innerText = `💰 Tu épargnes ${ecoVsBest} $ de plus que chez ${gagnant.magasin} (${ecoVsMax} $ d'économie totale vs ${plusCher.magasin})`;
+      const ecoSurMemesArticles = Math.max(0, gagnant.total - totalOptSurArticlesGagnant).toFixed(2);
+      if (trouvesOpt > gagnant.trouves) {
+        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ sur les ${gagnant.trouves} articles communs avec ${gagnant.magasin} (+ ${trouvesOpt - gagnant.trouves} article${trouvesOpt - gagnant.trouves > 1 ? 's' : ''} introuvable${trouvesOpt - gagnant.trouves > 1 ? 's' : ''} chez ${gagnant.magasin})`;
+      } else {
+        const ecoVsMax = Math.max(0, plusCher.total - totalOpt).toFixed(2);
+        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ de plus que chez ${gagnant.magasin} (${ecoVsMax} $ vs ${plusCher.magasin})`;
+      }
     }
 
     // ==========================================
@@ -757,6 +910,7 @@ pain</textarea>
     function validerEtAllerEnMagasin(mode) {
       if (!donneesActuelles) return;
 
+      const inclureCostco = document.getElementById('inclureCostco').checked;
       const articlesRetenus = [];
       let totalPrevu = 0;
       let titreDestination = '';
@@ -784,19 +938,20 @@ pain</textarea>
       } else {
         titreDestination = '⚡ Panier Optimisé / Price Match';
         donneesActuelles.details.forEach(item => {
-          const opts = item.optionsGlobales || [];
-          const g = opts[item.indexChoixGlobal || 0];
-          if (g) {
-            totalPrevu += g.prix;
+          const opts = (item.optionsGlobales || []).filter(o => inclureCostco || (o.magasin || '').toLowerCase() !== 'costco');
+          const g = (item.optionsGlobales || [])[item.indexChoixGlobal || 0];
+          const retenu = (g && (inclureCostco || (g.magasin || '').toLowerCase() !== 'costco')) ? g : opts[0];
+          if (retenu) {
+            totalPrevu += retenu.prix;
             articlesRetenus.push({
               article: item.article,
-              titre: g.titre,
-              prix: g.prix,
-              prixUnitaire: g.prixUnitaire || '',
-              type: g.type,
-              magasin: g.magasin,
-              image: g.image || '',
-              valideJusqua: g.valideJusqua || '',
+              titre: retenu.titre,
+              prix: retenu.prix,
+              prixUnitaire: retenu.prixUnitaire || '',
+              type: retenu.type,
+              magasin: retenu.magasin,
+              image: retenu.image || '',
+              valideJusqua: retenu.valideJusqua || '',
               coche: false
             });
           }
@@ -829,6 +984,7 @@ pain</textarea>
     }
 
     function afficherPageListe() {
+      preuvesCache = [];
       const notice = document.getElementById('listeVideNotice');
       const contenu = document.getElementById('contenuListeCourse');
       const badgeNav = document.getElementById('badgeNbListe');
@@ -859,13 +1015,21 @@ pain</textarea>
       document.getElementById('articlesListeCourse').innerHTML = listeValidee.articles.map((art, idx) => {
         const estSpecial = art.type === 'SPÉCIAL';
         const badgeClass = estSpecial ? 'special' : 'reg';
+        const idxPreuve = enregistrerPreuve({
+          magasin: art.magasin,
+          titre: art.titre,
+          prix: art.prix,
+          image: art.image || '',
+          type: art.type,
+          valideJusqua: art.valideJusqua || ''
+        });
 
         const visuelHtml = art.image
-          ? `<img src="${art.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirImage('${echapperQuote(art.magasin)}', '${echapperQuote(art.titre)}', ${art.prix}, '${art.image}', '${art.type}', '${art.valideJusqua}')">`
+          ? `<img src="${art.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🛒</div>`;
 
         const boutonPreuve = (estSpecial && art.image)
-          ? `<button class="btn-proof" onclick="ouvrirImage('${echapperQuote(art.magasin)}', '${echapperQuote(art.titre)}', ${art.prix}, '${art.image}', '${art.type}', '${art.valideJusqua}')">📸 Preuve circulaire (${art.magasin})</button>`
+          ? `<button class="btn-proof" onclick="ouvrirPreuveIndex(${idxPreuve})">📸 Preuve circulaire (${echapperHtml(art.magasin)})</button>`
           : '';
 
         return `
@@ -875,9 +1039,9 @@ pain</textarea>
                 <input type="checkbox" class="cart-checkbox" ${art.coche ? 'checked' : ''} onchange="basculerArticleListe(${idx})">
                 ${visuelHtml}
                 <div>
-                  <div style="font-weight:700;">${art.article} <span class="badge ${badgeClass}">${art.type}</span></div>
-                  <div class="item-title-text" style="font-size:0.95rem; color:#e2e8f0;"><strong>${art.titre}</strong></div>
-                  ${art.prixUnitaire ? `<div class="unit-price">${art.prixUnitaire}</div>` : ''}
+                  <div style="font-weight:700;">${echapperHtml(art.article)} <span class="badge ${badgeClass}">${art.type}</span></div>
+                  <div class="item-title-text" style="font-size:0.95rem; color:#e2e8f0;"><strong>${echapperHtml(art.titre)}</strong></div>
+                  ${art.prixUnitaire ? `<div class="unit-price">${echapperHtml(art.prixUnitaire)}</div>` : ''}
                   ${boutonPreuve}
                 </div>
               </div>
@@ -897,6 +1061,7 @@ pain</textarea>
       }
     } catch {}
 
+    chargerPreferences();
     verifierEtatEssai();
     afficherListesSauvegardees();
     detecterSuggestions();
