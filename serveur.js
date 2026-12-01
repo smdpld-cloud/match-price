@@ -30,6 +30,13 @@ const marquesConnues = new Set([
   'kirkland', 'signature', 'philadelphia', 'alexis'
 ]);
 
+function imageEstValide(url) {
+  if (!url || typeof url !== 'string' || !url.startsWith('http')) return false;
+  // Bloque les icônes cœur/favoris/placeholder aspirés sur Metro et Super C
+  if (/heart|favori|wishlist|placeholder|no-image|default|blank|icon|sprite|logo/i.test(url)) return false;
+  return true;
+}
+
 function normaliser(texte) {
   return (texte || '')
     .toLowerCase()
@@ -178,6 +185,7 @@ function estCoherent(requete, titreProduit) {
   const interditsGlobaux = [
     'chien', 'chiens', 'chat', 'chats', 'whiskas', 'pedigree', 'friskies', 'purina',
     'vegetal', 'vegetale', 'vegetaux', 'vegetalien', 'vegan', 'sans viande', 'simili',
+    'sans produits laitiers', 'violife', 'daiya',
     'antisudorifique', 'deodorant', 'shampooing', 'savon',
     'chocolat', 'chocolats', 'cacao', 'bonbon', 'bonbons', 'kinder', 'cadbury', 'surprise', 'milk2go',
     'yogourt', 'yogourts', 'yaourt', 'fromage', 'creme glacee', 'sorbet', 'pouding',
@@ -189,12 +197,14 @@ function estCoherent(requete, titreProduit) {
     'collation', 'collations', 'compote', 'puree', 'confiture', 'tartinade', 'sirop',
     'jus', 'boisson', 'nectar', 'smoothie', 'milkshake', 'cafe', 'the',
     'sauce', 'trempette', 'vinaigrette', 'bouillon', 'assaisonnement', 'epice', 'epices',
-    'margarine', 'becel', 'nouille', 'nouilles', 'pates', 'accompagnement', 'knorr'
+    'margarine', 'becel', 'nouille', 'nouilles', 'pates', 'accompagnement', 'knorr',
+    'riz', 'minute rice', 'focaccia'
   ];
   for (const mot of interditsGlobaux) {
     if (mot === 'boisson' && racine === 'lait' && /\blait\b/.test(t)) continue;
     if (mot === 'fromage' && (racine === 'kraft' || racine === 'dinner')) continue;
     if ((mot === 'pates' || mot === 'nouille' || mot === 'nouilles') && (racine === 'pate' || racine === 'spaghetti' || racine === 'macaroni')) continue;
+    if (mot === 'riz' && racine === 'riz') continue;
     if (!q.includes(mot) && new RegExp(`\\b${mot}\\b`).test(t)) return false;
   }
 
@@ -238,6 +248,12 @@ function estCoherent(requete, titreProduit) {
       if (pctsTitre.length > 0 && !pctsTitre.includes(pctReq)) return false;
       if (pctReq !== '0%' && /\becreme\b/.test(t) && !/\bpartiellement\b/.test(t)) return false;
     }
+
+    const volReq = motsReq.find(m => /^\d+(?:l|ml)$/.test(m));
+    if (volReq) {
+      const volsTitre = t.match(/\b\d+(?:\.\d+)?(?:l|ml)\b/g) || [];
+      if (volsTitre.length > 0 && !volsTitre.includes(volReq)) return false;
+    }
   }
 
   if (racine === 'creme') {
@@ -247,7 +263,7 @@ function estCoherent(requete, titreProduit) {
       'brocoli', 'poireau', 'legumes', 'volaille', 'poulet', 'boeuf', 'palourde',
       'raser', 'mains', 'corps', 'visage', 'solaire', 'hydratante',
       'liqueur', 'baileys', 'caramel', 'tartiner', 'noisette', 'pistache', 'vanille',
-      'fouettee', 'cool whip', 'sure', 'aigre'
+      'fouettee', 'cool whip', 'sure', 'sur', 'aigre', 'sucree', 'epaisse', 'kremdensada', 'angel'
     ];
     if (!fauxCremes.some(f => q.includes(f)) && fauxCremes.some(f => new RegExp(`\\b${f}\\b`).test(t))) return false;
   }
@@ -256,7 +272,7 @@ function estCoherent(requete, titreProduit) {
     const fauxBeurres = [
       'clarifie', 'ghee', 'arachide', 'amande', 'noisette', 'cacao', 'karite',
       'pur beurre', 'croissant', 'croissants', 'brioche', 'miche', 'plat', 'fines herbes',
-      'gochujang', 'mais', 'popcorn', 'ail', 'caramel', 'sucre', 'erable'
+      'gochujang', 'mais', 'popcorn', 'ail', 'caramel', 'sucre', 'erable', 'riz'
     ];
     if (!fauxBeurres.some(f => q.includes(f)) && fauxBeurres.some(f => new RegExp(`\\b${f}\\b`).test(t))) return false;
   }
@@ -285,7 +301,7 @@ function estCoherent(requete, titreProduit) {
       'sandwich', 'sandwichs', 'dejeuner', 'matin', 'bagel', 'croissant',
       'muffin', 'omelette', 'oeuf', 'oeufs', 'burrito', 'panini', 'poutine',
       'feves', 'haricots', 'patate', 'pommes de terre', 'rissolees', 'bouchees',
-      'trempette', 'mayonnaise', 'vinaigrette', 'assaisonnement', 'miettes'
+      'trempette', 'mayonnaise', 'vinaigrette', 'assaisonnement', 'miettes', 'focaccia'
     ];
     if (!fauxBacons.some(f => q.includes(f)) && fauxBacons.some(f => new RegExp(`\\b${f}\\b`).test(t))) return false;
   }
@@ -405,13 +421,14 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
       const prixUnitaireNum = parseFloat(s.current_price);
       const prixFinal = parseFloat((prixUnitaireNum * quantite).toFixed(2));
       const baseTitre = quantite > 1 ? `${quantite}× ${s.name}` : s.name;
+      const imgRaw = s.clean_image_url || s.clipping_image_url || '';
       return {
         prix: prixFinal,
         prixUnitaire: quantite > 1 ? `${quantite} × ${prixUnitaireNum.toFixed(2)} $` : '',
         type: 'SPÉCIAL',
         titre: estRepli ? `${baseTitre} (Alternatif)` : baseTitre,
         magasin: s.merchant_name,
-        image: s.clean_image_url || s.clipping_image_url || '',
+        image: imageEstValide(imgRaw) ? imgRaw : '',
         valideJusqua: s.valid_to ? s.valid_to.split('T')[0] : ''
       };
     });
@@ -447,12 +464,39 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
         type: 'Régulier',
         titre: labelTitre,
         magasin: magasin,
-        image: offre.image || '',
+        image: imageEstValide(offre.image) ? offre.image : '',
         valideJusqua: ''
       };
     });
 
   return [...speciauxMag, ...reguliersMag];
+}
+
+// Partage les vraies photos de produits entre magasins quand l'un d'eux n'a pas d'image
+function completerImagesManquantes(optionsParMagasin) {
+  const toutes = Object.values(optionsParMagasin).flat();
+  const imagesParCles = new Map();
+  let imageSecoursArticle = '';
+
+  for (const opt of toutes) {
+    if (!imageEstValide(opt.image)) continue;
+    if (!imageSecoursArticle) imageSecoursArticle = opt.image;
+    const mots = normaliser(opt.titre.replace(/\(Alternatif\)/gi, '')).split(' ').filter(m => m.length >= 3);
+    for (const m of mots) {
+      if (!imagesParCles.has(m)) imagesParCles.set(m, opt.image);
+    }
+  }
+
+  for (const opt of toutes) {
+    if (imageEstValide(opt.image)) continue;
+    const mots = normaliser(opt.titre.replace(/\(Alternatif\)/gi, '')).split(' ').filter(m => m.length >= 3);
+    const match = mots.find(m => imagesParCles.has(m));
+    if (match) {
+      opt.image = imagesParCles.get(match);
+    } else if (imageSecoursArticle) {
+      opt.image = imageSecoursArticle;
+    }
+  }
 }
 
 async function analyserUnArticle(articleBrut, cp, exclureEnLigne, magasinsActifs) {
@@ -513,6 +557,8 @@ async function analyserUnArticle(articleBrut, cp, exclureEnLigne, magasinsActifs
 
     optionsParMagasin[magasin] = trierOffres(offresMagasin, requeteRecherche).slice(0, 4);
   }
+
+  completerImagesManquantes(optionsParMagasin);
 
   const toutesLesOffres = trierOffres(Object.values(optionsParMagasin).flat(), requeteRecherche).slice(0, 6);
 

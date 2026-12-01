@@ -185,7 +185,7 @@
             <div id="conteneurListesSauvegardees" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
           </div>
 
-          <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Ta liste d'épicerie (1 article par ligne — clique sur les suggestions en dessous pour le format exact)</label>
+          <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Ta liste d'épicerie (1 article par ligne)</label>
           <textarea id="listeInput" oninput="detecterSuggestions()" onkeyup="detecterSuggestions()" onclick="detecterSuggestions()">bacon
 lait 2% 2l
 oeufs 12
@@ -312,6 +312,7 @@ pain</textarea>
     let magasinSelectionne = null;
     let listeValidee = null;
     let preuvesCache = [];
+    let timerSuggestions = null;
     let configSecteurActuel = {
       ville: ['IGA', 'Metro', 'Maxi'],
       secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
@@ -337,7 +338,6 @@ pain</textarea>
       const fsa = propre.slice(0, 3);
       const lettre = fsa[0];
 
-      // Sainte-Adèle (J8B)
       if (fsa === 'J8B') {
         return {
           valide: true,
@@ -347,7 +347,6 @@ pain</textarea>
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
         };
       }
-      // Saint-Sauveur / Piedmont / Morin-Heights (J0R)
       if (fsa === 'J0R') {
         return {
           valide: true,
@@ -357,7 +356,6 @@ pain</textarea>
           secteur: ['IGA', 'Metro', 'Super C', 'Provigo', 'Maxi']
         };
       }
-      // Autres J8A-J8H (Val-David / Val-Morin)
       if (/^J8[A-H]/.test(fsa)) {
         return {
           valide: true,
@@ -367,7 +365,6 @@ pain</textarea>
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
         };
       }
-      // Sainte-Agathe / Mont-Tremblant
       if (/^J8[L-Z]|^J0T/.test(fsa)) {
         return {
           valide: true,
@@ -377,7 +374,6 @@ pain</textarea>
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart', 'Provigo']
         };
       }
-      // Saint-Jérôme / Mirabel
       if (/^J7[Y-Z]|^J5[L-R]/.test(fsa)) {
         return {
           valide: true,
@@ -623,28 +619,8 @@ pain</textarea>
     }
 
     // ==========================================
-    // 4. SUGGESTIONS INTELLIGENTES EN DIRECT
+    // 4. SUGGESTIONS EN DIRECT & MODALE PREUVE
     // ==========================================
-    const catalogueSuggestions = [
-      { cles: ['lai', 'lait'], options: ['lait 2% 2l', 'lait 2% 4l', 'lait 3.25% 2l', 'lait 1% 2l', 'lait écrémé 2l', 'lait sans lactose 2l', 'lait au chocolat 2l'] },
-      { cles: ['bac', 'bacon'], options: ['bacon olymel 375g', 'bacon lafleur 375g', 'bacon érable', 'bacon sans nom', 'bacon tranché'] },
-      { cles: ['beu', 'beurre'], options: ['beurre salé 454g', 'beurre non salé 454g', 'beurre lactantia 454g', 'beurre natrel 454g', 'beurre d\'arachide'] },
-      { cles: ['pai', 'pain'], options: ['pain blanc', 'pain blé entier', 'pain tranché', 'pain hamburger', 'pain hot-dog', 'pain bagels'] },
-      { cles: ['oeu', 'oeuf', 'oeufs'], options: ['oeufs 12', 'oeufs 18', 'oeufs 30', 'oeufs gros 12'] },
-      { cles: ['pou', 'poulet'], options: ['poitrines de poulet', 'cuisses de poulet', 'hauts de cuisse de poulet', 'poulet entier', 'ailes de poulet'] },
-      { cles: ['boe', 'boeuf', 'steak', 'hach'], options: ['boeuf haché mi-maigre', 'boeuf haché maigre', 'rôti de boeuf', 'bifteck'] },
-      { cles: ['por', 'porc', 'côtelette'], options: ['côtelettes de porc', 'filet de porc', 'porc haché', 'saucisses de porc'] },
-      { cles: ['fro', 'fromage', 'cheddar', 'mozza'], options: ['fromage cheddar 400g', 'fromage mozzarella 400g', 'fromage râpé', 'fromage à la crème', 'fromage en tranches'] },
-      { cles: ['yog', 'yogourt'], options: ['yogourt grec', 'yogourt iögo', 'yogourt activia', 'yogourt vanille'] },
-      { cles: ['jus', 'orange', 'pomme'], options: ['jus d\'orange 1.5l', 'jus de pomme', 'pommes mcintosh', 'pommes honeycrisp'] },
-      { cles: ['ban', 'banane'], options: ['bananes', 'bananes biologiques'] },
-      { cles: ['pat', 'pomme de terre', 'pâtes', 'spag'], options: ['pommes de terre 10 lb', 'pâtes spaghetti', 'pâtes penne', 'sauce pour pâtes'] },
-      { cles: ['caf', 'café'], options: ['café moulu', 'café instantané', 'capsules de café'] },
-      { cles: ['pap', 'papier'], options: ['papier hygiénique', 'essuie-tout', 'papier mouchoirs'] },
-      { cles: ['cre', 'crème'], options: ['crème 15%', 'crème 35%', 'crème glacée'] },
-      { cles: ['eau', 'liqueur', 'pepsi', 'coke'], options: ['eau de source 24', 'pepsi 12', 'coca-cola 12', 'gatorade'] }
-    ];
-
     function enregistrerPreuve(data) {
       const idx = preuvesCache.length;
       preuvesCache.push(data);
@@ -691,42 +667,44 @@ pain</textarea>
     }
 
     function detecterSuggestions() {
-      const textarea = document.getElementById('listeInput');
-      const lignes = textarea.value.split('\n');
-      const zone = document.getElementById('zoneSuggestions');
+      clearTimeout(timerSuggestions);
+      timerSuggestions = setTimeout(async () => {
+        const textarea = document.getElementById('listeInput');
+        const lignes = textarea.value.split('\n');
+        const zone = document.getElementById('zoneSuggestions');
 
-      // Repère la ligne où se trouve le curseur en ce moment
-      const posCurseur = textarea.selectionStart || 0;
-      const indexLigneActive = textarea.value.slice(0, posCurseur).split('\n').length - 1;
+        const posCurseur = textarea.selectionStart || 0;
+        const indexLigneActive = textarea.value.slice(0, posCurseur).split('\n').length - 1;
+        const ligneCourante = (lignes[indexLigneActive] || '').trim();
 
-      const indicesAInspecter = [indexLigneActive];
-      lignes.forEach((_, idx) => {
-        if (idx !== indexLigneActive) indicesAInspecter.push(idx);
-      });
-
-      let html = '';
-      const dejaAffiches = new Set();
-
-      for (const idx of indicesAInspecter) {
-        const mot = (lignes[idx] || '').trim().toLowerCase();
-        if (mot.length < 2) continue;
-
-        const groupe = catalogueSuggestions.find(g =>
-          g.cles.some(c => mot === c || (mot.length >= 3 && c.startsWith(mot)) || (mot.startsWith(c) && !g.options.includes(mot)))
-        );
-
-        if (groupe && !dejaAffiches.has(groupe)) {
-          dejaAffiches.add(groupe);
-          html += `<span style="font-size:0.82rem; color:#94a3b8;">Format exact pour <strong>${echapperHtml(mot)}</strong> :</span>`;
-          groupe.options.forEach(option => {
-            const safeOpt = option.replace(/'/g, "\\'");
-            html += `<button type="button" class="chip" onclick="remplacerLigne(${idx}, '${safeOpt}')">${echapperHtml(option)}</button>`;
-          });
-          if (idx === indexLigneActive) break; // Priorise la ligne active pendant la frappe
+        if (ligneCourante.length < 2) {
+          zone.innerHTML = '';
+          return;
         }
-      }
 
-      zone.innerHTML = html;
+        const matchQte = ligneCourante.match(/^(\d+\s*(?:x\b)?\s+)/i);
+        const prefixeQte = matchQte ? matchQte[1] : '';
+
+        try {
+          const res = await fetch(`/api/suggestions?q=${encodeURIComponent(ligneCourante)}`);
+          const suggestions = await res.json();
+
+          if (!suggestions || suggestions.length === 0) {
+            zone.innerHTML = '';
+            return;
+          }
+
+          let html = `<span style="font-size:0.82rem; color:#94a3b8;">💡 Suggestions :</span>`;
+          suggestions.forEach(s => {
+            const valeurComplexe = (prefixeQte + s.texte).replace(/'/g, "\\'");
+            const infoPrix = s.prixDes ? ` • dès ${s.prixDes} $` : '';
+            html += `<button type="button" class="chip" onclick="remplacerLigne(${indexLigneActive}, '${valeurComplexe}')">${echapperHtml(prefixeQte + s.texte)} <span style="opacity:0.75;">(${s.nbMagasins} mag.${infoPrix})</span></button>`;
+          });
+          zone.innerHTML = html;
+        } catch {
+          zone.innerHTML = '';
+        }
+      }, 180);
     }
 
     function remplacerLigne(indexLigne, nouvelleValeur) {
@@ -923,7 +901,7 @@ pain</textarea>
         });
 
         const visuelHtml = choix.image
-          ? `<img src="${choix.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
+          ? `<img src="${choix.image}" class="thumb" onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>🛒</div>'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🛒</div>`;
 
         const boutonPreuve = (estSpecial && choix.image)
@@ -959,7 +937,7 @@ pain</textarea>
         `;
       }).join('');
 
-      // Mode 2 : Chasseur d'aubaines (uniquement parmi les magasins autorisés dans le rayon choisi)
+      // Mode 2 : Chasseur d'aubaines
       let totalOpt = 0;
       let trouvesOpt = 0;
       let totalOptSurArticlesGagnant = 0;
@@ -1013,7 +991,7 @@ pain</textarea>
         });
 
         const visuelHtml = g.image
-          ? `<img src="${g.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
+          ? `<img src="${g.image}" class="thumb" onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>🏷️</div>'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🏷️</div>`;
 
         const boutonPreuve = (estSpecial && g.image)
@@ -1180,7 +1158,7 @@ pain</textarea>
         });
 
         const visuelHtml = art.image
-          ? `<img src="${art.image}" class="thumb" onerror="this.style.display='none'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
+          ? `<img src="${art.image}" class="thumb" onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>🛒</div>'" onclick="ouvrirPreuveIndex(${idxPreuve})">`
           : `<div class="thumb-placeholder">🛒</div>`;
 
         const boutonPreuve = (estSpecial && art.image)
