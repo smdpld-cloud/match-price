@@ -39,9 +39,12 @@ function normaliser(texte) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/\blean\b/g, 'maigre')
+    .replace(/\b(\d+(?:\.\d+)?)\s*litres?\b/g, '$1l')
     .replace(/\b2000\s*ml\b/g, '2l')
+    .replace(/\b4000\s*ml\b/g, '4l')
     .replace(/\b1000\s*ml\b/g, '1l')
     .replace(/\b1000\s*g\b/g, '1kg')
+    .replace(/(\d)\.0+\s*(l|kg)\b/g, '$1$2')
     .replace(/(\d)\s*(%|l|ml|g|kg|un|lb|pk)\b/g, '$1$2')
     .replace(/[^a-z0-9%.\s]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -109,6 +112,9 @@ function estCoherent(requete, titreProduit) {
     }
   }
 
+  const motPrincipal = motsReq.find(m => m.length > 2 && !/^\d/.test(m) && !marquesConnues.has(m)) || motsReq[0];
+  const racine = corrigerMot(motPrincipal);
+
   const interditsGlobaux = [
     'chien', 'chiens', 'chat', 'chats', 'whiskas', 'pedigree', 'friskies', 'purina',
     'vegetal', 'vegetale', 'vegetaux', 'vegetalien', 'vegan', 'sans viande', 'simili',
@@ -126,13 +132,12 @@ function estCoherent(requete, titreProduit) {
     'margarine', 'becel'
   ];
   for (const mot of interditsGlobaux) {
+    // Provigo nomme souvent le lait "Boisson laitière / Lait 2%", donc on autorise "boisson" quand on cherche du lait
+    if (mot === 'boisson' && racine === 'lait' && /\blait\b/.test(t)) continue;
     if (!q.includes(mot) && new RegExp(`\\b${mot}\\b`).test(t)) return false;
   }
 
   if (!/\bou\b/.test(q) && /\bou\b/.test(t)) return false;
-
-  const motPrincipal = motsReq.find(m => m.length > 2 && !/^\d/.test(m) && !marquesConnues.has(m)) || motsReq[0];
-  const racine = corrigerMot(motPrincipal);
 
   const regexPrepositionAvant = new RegExp(`\\b(au|aux|a la|a l|avec|saveur|gout|pour)\\b.*\\b${racine}`);
   if (regexPrepositionAvant.test(t) && !/\b(au|aux|a la|a l|avec|saveur|gout|pour)\b/.test(q)) {

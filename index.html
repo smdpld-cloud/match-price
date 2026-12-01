@@ -24,13 +24,14 @@
 
     .card { background: #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; border: 1px solid #334155; }
     .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-    input, textarea { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; padding: 12px; font-size: 1rem; }
-    input:focus, textarea:focus { outline: none; border-color: #38bdf8; }
+    input, textarea, select { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; padding: 12px; font-size: 1rem; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #38bdf8; }
     .cp-input { width: 155px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
     .secteur-badge { font-size: 0.8rem; color: #34d399; margin-top: 5px; font-weight: 600; min-height: 18px; }
     .secteur-badge.warn { color: #fbbf24; }
+    .proximite-select { padding: 8px 10px; font-size: 0.88rem; width: 100%; border-color: #38bdf8; color: #e0f2fe; cursor: pointer; }
     textarea { width: 100%; height: 130px; resize: vertical; line-height: 1.5; }
-    .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 240px; padding-top: 16px; }
+    .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 260px; padding-top: 4px; }
     .checkbox-label { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.92rem; cursor: pointer; }
 
     /* LISTES ENREGISTRÉES */
@@ -42,7 +43,7 @@
     .saved-chip .del-x { color: #f87171; font-weight: 800; padding: 0 3px; border-radius: 50%; }
     .saved-chip .del-x:hover { background: #7f1d1d; color: #fff; }
 
-    .suggestions-box { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .suggestions-box { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px; }
     .chip { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 99px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; transition: 0.15s; }
     .chip:hover { background: #38bdf8; color: #0f172a; font-weight: 600; }
 
@@ -157,12 +158,18 @@
           <div class="row" style="align-items: flex-start;">
             <div>
               <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:4px;">Code postal</label>
-              <input type="text" id="codePostal" class="cp-input" maxlength="7" placeholder="Ex: J8B 1A1" oninput="gererSaisieCodePostal(this)">
-              <div id="infoSecteurCP" class="secteur-badge">📍 Laurentides</div>
+              <input type="text" id="codePostal" class="cp-input" maxlength="7" placeholder="Ex: J8B 2C2" oninput="gererSaisieCodePostal(this)">
+              <div id="infoSecteurCP" class="secteur-badge">📍 Sainte-Adèle</div>
             </div>
             <div class="checkbox-group">
-              <label class="checkbox-label">
-                <input type="checkbox" id="inclureCostco" checked onchange="sauvegarderPreferences()">
+              <label style="display:block; font-size:0.82rem; color:#94a3b8; margin-bottom:-2px;">Rayon de déplacement</label>
+              <select id="filtreProximite" class="proximite-select" onchange="onChangementProximite()">
+                <option value="ville">📍 Ma ville seulement (IGA, Metro, Maxi)</option>
+                <option value="secteur">🚗 Secteur élargi ~10 min (+ Super C, Provigo)</option>
+                <option value="tous">🌎 Tous les magasins (+ Walmart, Costco)</option>
+              </select>
+              <label class="checkbox-label" style="margin-top:4px;">
+                <input type="checkbox" id="inclureCostco" onchange="onChangementProximite()">
                 Inclure Costco (carte de membre requise)
               </label>
               <label class="checkbox-label">
@@ -178,8 +185,8 @@
             <div id="conteneurListesSauvegardees" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
           </div>
 
-          <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Ta liste d'épicerie (1 article par ligne)</label>
-          <textarea id="listeInput" oninput="detecterSuggestions()">bacon
+          <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Ta liste d'épicerie (1 article par ligne — clique sur les suggestions en dessous pour le format exact)</label>
+          <textarea id="listeInput" oninput="detecterSuggestions()" onkeyup="detecterSuggestions()" onclick="detecterSuggestions()">bacon
 lait 2% 2l
 oeufs 12
 beurre
@@ -200,7 +207,7 @@ pain</textarea>
           <div id="vueMode1">
             <div class="winner-box">
               <div>
-                <div style="font-size:0.82rem; color:#a7f3d0; font-weight:700;">MAGASIN LE MOINS CHER AU TOTAL</div>
+                <div style="font-size:0.82rem; color:#a7f3d0; font-weight:700;">MAGASIN LE MOINS CHER DANS TON RAYON</div>
                 <h2 id="m1GagnantNom">—</h2>
                 <div id="m1Economie" style="font-size:0.9rem; color:#d1fae5; margin-top:4px;">—</div>
               </div>
@@ -226,7 +233,7 @@ pain</textarea>
             <div class="winner-box" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8);">
               <div>
                 <div style="font-size:0.82rem; color:#bfdbfe; font-weight:700;">PANIER OPTIMISÉ (PRIX LE PLUS BAS PAR ARTICLE)</div>
-                <h2>Meilleur prix partout dans ton secteur</h2>
+                <h2>Meilleur prix dans ton rayon</h2>
                 <div id="m2Economie" style="font-size:0.9rem; color:#dbeafe; margin-top:4px;">—</div>
               </div>
               <div class="winner-price" style="color:#bfdbfe;" id="m2TotalPrix">0.00 $</div>
@@ -305,29 +312,115 @@ pain</textarea>
     let magasinSelectionne = null;
     let listeValidee = null;
     let preuvesCache = [];
+    let configSecteurActuel = {
+      ville: ['IGA', 'Metro', 'Maxi'],
+      secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+    };
 
     const SEPT_JOURS_MS = 7 * 24 * 60 * 60 * 1000;
 
     // ==========================================
-    // 0. GESTION DU CODE POSTAL & SECTEUR QUÉBEC
+    // 0. GESTION DU CODE POSTAL & MAGASINS LOCAUX
     // ==========================================
     function detecterSecteurQuebec(cp) {
       const propre = (cp || '').replace(/\s+/g, '').toUpperCase();
-      if (propre.length < 3) return { valide: false, texte: '⚠️ Entre ton code postal (ex: J8B 1A1)' };
+      if (propre.length < 3) {
+        return {
+          valide: false,
+          texte: '⚠️ Entre ton code postal (ex: J8B 2C2)',
+          nomVille: 'Ma ville',
+          ville: ['IGA', 'Metro', 'Maxi'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+        };
+      }
 
       const fsa = propre.slice(0, 3);
       const lettre = fsa[0];
 
-      if (/^J8[A-H]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Sainte-Adèle / Saint-Sauveur' };
-      if (/^J8[L-Z]|^J0T/.test(fsa)) return { valide: true, texte: '📍 Secteur : Sainte-Agathe / Mont-Tremblant' };
-      if (/^J7[Y-Z]|^J5[L-R]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Saint-Jérôme / Mirabel' };
-      if (/^J7[A-X]|^J6[W-Z]/.test(fsa)) return { valide: true, texte: '📍 Secteur : Rive-Nord (Blainville / Terrebonne)' };
-      if (/^H7/.test(fsa)) return { valide: true, texte: '📍 Secteur : Laval' };
-      if (lettre === 'H') return { valide: true, texte: '📍 Secteur : Grand Montréal' };
-      if (/^J4|^J3/.test(fsa)) return { valide: true, texte: '📍 Secteur : Rive-Sud / Montérégie' };
-      if (lettre === 'G') return { valide: true, texte: '📍 Secteur : Québec / Est du Québec' };
-      if (lettre === 'J') return { valide: true, texte: '📍 Secteur : Laurentides / Lanaudière / Estrie' };
-      return { valide: true, texte: '📍 Secteur : Canada (' + fsa + ')' };
+      // Sainte-Adèle (J8B)
+      if (fsa === 'J8B') {
+        return {
+          valide: true,
+          texte: '📍 Sainte-Adèle (IGA, Metro, Maxi sur place)',
+          nomVille: 'Sainte-Adèle',
+          ville: ['IGA', 'Metro', 'Maxi'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+        };
+      }
+      // Saint-Sauveur / Piedmont / Morin-Heights (J0R)
+      if (fsa === 'J0R') {
+        return {
+          valide: true,
+          texte: '📍 Saint-Sauveur / Piedmont (IGA, Metro, Super C, Provigo)',
+          nomVille: 'Saint-Sauveur',
+          ville: ['IGA', 'Metro', 'Super C', 'Provigo'],
+          secteur: ['IGA', 'Metro', 'Super C', 'Provigo', 'Maxi']
+        };
+      }
+      // Autres J8A-J8H (Val-David / Val-Morin)
+      if (/^J8[A-H]/.test(fsa)) {
+        return {
+          valide: true,
+          texte: '📍 Secteur Sainte-Adèle / Val-David',
+          nomVille: 'Secteur local',
+          ville: ['IGA', 'Metro', 'Maxi'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+        };
+      }
+      // Sainte-Agathe / Mont-Tremblant
+      if (/^J8[L-Z]|^J0T/.test(fsa)) {
+        return {
+          valide: true,
+          texte: '📍 Secteur Sainte-Agathe / Tremblant',
+          nomVille: 'Sainte-Agathe',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart', 'Provigo']
+        };
+      }
+      // Saint-Jérôme / Mirabel
+      if (/^J7[Y-Z]|^J5[L-R]/.test(fsa)) {
+        return {
+          valide: true,
+          texte: '📍 Secteur Saint-Jérôme / Mirabel',
+          nomVille: 'Saint-Jérôme',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
+        };
+      }
+      if (/^J7[A-X]|^J6[W-Z]/.test(fsa)) {
+        return {
+          valide: true,
+          texte: '📍 Rive-Nord (Blainville / Terrebonne)',
+          nomVille: 'Rive-Nord',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
+        };
+      }
+      if (/^H7/.test(fsa) || lettre === 'H' || /^J4|^J3/.test(fsa) || lettre === 'G') {
+        return {
+          valide: true,
+          texte: '📍 Grand centre (' + fsa + ')',
+          nomVille: 'Secteur local',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
+        };
+      }
+      return {
+        valide: true,
+        texte: '📍 Secteur : Québec (' + fsa + ')',
+        nomVille: 'Ma ville',
+        ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo'],
+        secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
+      };
+    }
+
+    function mettreAJourLabelsProximite(info) {
+      configSecteurActuel = info;
+      const sel = document.getElementById('filtreProximite');
+      if (!sel) return;
+      sel.options[0].text = `📍 ${info.nomVille} seulement (${info.ville.join(', ')})`;
+      sel.options[1].text = `🚗 Secteur élargi ~10 min (${info.secteur.join(', ')})`;
+      sel.options[2].text = `🌎 Tous les magasins (incluant Walmart / Costco)`;
     }
 
     function gererSaisieCodePostal(inputEl) {
@@ -342,13 +435,40 @@ pain</textarea>
       const badge = document.getElementById('infoSecteurCP');
       badge.innerText = info.texte;
       badge.classList.toggle('warn', !info.valide);
+      mettreAJourLabelsProximite(info);
 
       sauvegarderPreferences();
+    }
+
+    function onChangementProximite() {
+      sauvegarderPreferences();
+      if (donneesActuelles) {
+        magasinSelectionne = null;
+        afficherTout();
+      }
+    }
+
+    function obtenirMagasinsAutorises(magasinsDisponibles) {
+      const modeProx = document.getElementById('filtreProximite').value;
+      const inclureCostco = document.getElementById('inclureCostco').checked;
+
+      return (magasinsDisponibles || []).filter(mag => {
+        const nomNorm = mag.trim();
+        if (!inclureCostco && nomNorm.toLowerCase() === 'costco') return false;
+        if (modeProx === 'ville') {
+          return configSecteurActuel.ville.some(v => v.toLowerCase() === nomNorm.toLowerCase());
+        }
+        if (modeProx === 'secteur') {
+          return configSecteurActuel.secteur.some(s => s.toLowerCase() === nomNorm.toLowerCase());
+        }
+        return true;
+      });
     }
 
     function sauvegarderPreferences() {
       const prefs = {
         codePostal: document.getElementById('codePostal').value.trim(),
+        filtreProximite: document.getElementById('filtreProximite').value,
         inclureCostco: document.getElementById('inclureCostco').checked,
         exclureEnLigne: document.getElementById('exclureEnLigne').checked
       };
@@ -359,7 +479,10 @@ pain</textarea>
       try {
         const prefs = JSON.parse(localStorage.getItem('matchprice_prefs') || '{}');
         const cpEl = document.getElementById('codePostal');
-        cpEl.value = prefs.codePostal || 'J8B 1A1';
+        cpEl.value = prefs.codePostal || 'J8B 2C2';
+        if (prefs.filtreProximite) {
+          document.getElementById('filtreProximite').value = prefs.filtreProximite;
+        }
         if (typeof prefs.inclureCostco === 'boolean') {
           document.getElementById('inclureCostco').checked = prefs.inclureCostco;
         }
@@ -369,7 +492,7 @@ pain</textarea>
         gererSaisieCodePostal(cpEl);
       } catch {
         const cpEl = document.getElementById('codePostal');
-        cpEl.value = 'J8B 1A1';
+        cpEl.value = 'J8B 2C2';
         gererSaisieCodePostal(cpEl);
       }
     }
@@ -500,17 +623,27 @@ pain</textarea>
     }
 
     // ==========================================
-    // 4. PRÉCISIONS RAPIDES & MODALE PREUVE
+    // 4. SUGGESTIONS INTELLIGENTES EN DIRECT
     // ==========================================
-    const precisionsRapides = {
-      'pain': ['pain blanc', 'pain blé entier', 'pain hamburger', 'pain hot-dog'],
-      'bacon': ['bacon olymel', 'bacon lafleur', 'bacon érable', 'bacon sans nom'],
-      'lait': ['lait 2% 2l', 'lait 2% 4l', 'lait 3.25% 2l', 'lait écrémé 2l', 'lait sans lactose 2l'],
-      'oeuf': ['oeufs 12', 'oeufs 18', 'oeufs 30'],
-      'oeufs': ['oeufs 12', 'oeufs 18', 'oeufs 30'],
-      'beurre': ['beurre salé 454g', 'beurre non salé 454g'],
-      'poulet': ['poitrines de poulet', 'cuisses de poulet', 'poulet entier', 'hauts de cuisse']
-    };
+    const catalogueSuggestions = [
+      { cles: ['lai', 'lait'], options: ['lait 2% 2l', 'lait 2% 4l', 'lait 3.25% 2l', 'lait 1% 2l', 'lait écrémé 2l', 'lait sans lactose 2l', 'lait au chocolat 2l'] },
+      { cles: ['bac', 'bacon'], options: ['bacon olymel 375g', 'bacon lafleur 375g', 'bacon érable', 'bacon sans nom', 'bacon tranché'] },
+      { cles: ['beu', 'beurre'], options: ['beurre salé 454g', 'beurre non salé 454g', 'beurre lactantia 454g', 'beurre natrel 454g', 'beurre d\'arachide'] },
+      { cles: ['pai', 'pain'], options: ['pain blanc', 'pain blé entier', 'pain tranché', 'pain hamburger', 'pain hot-dog', 'pain bagels'] },
+      { cles: ['oeu', 'oeuf', 'oeufs'], options: ['oeufs 12', 'oeufs 18', 'oeufs 30', 'oeufs gros 12'] },
+      { cles: ['pou', 'poulet'], options: ['poitrines de poulet', 'cuisses de poulet', 'hauts de cuisse de poulet', 'poulet entier', 'ailes de poulet'] },
+      { cles: ['boe', 'boeuf', 'steak', 'hach'], options: ['boeuf haché mi-maigre', 'boeuf haché maigre', 'rôti de boeuf', 'bifteck'] },
+      { cles: ['por', 'porc', 'côtelette'], options: ['côtelettes de porc', 'filet de porc', 'porc haché', 'saucisses de porc'] },
+      { cles: ['fro', 'fromage', 'cheddar', 'mozza'], options: ['fromage cheddar 400g', 'fromage mozzarella 400g', 'fromage râpé', 'fromage à la crème', 'fromage en tranches'] },
+      { cles: ['yog', 'yogourt'], options: ['yogourt grec', 'yogourt iögo', 'yogourt activia', 'yogourt vanille'] },
+      { cles: ['jus', 'orange', 'pomme'], options: ['jus d\'orange 1.5l', 'jus de pomme', 'pommes mcintosh', 'pommes honeycrisp'] },
+      { cles: ['ban', 'banane'], options: ['bananes', 'bananes biologiques'] },
+      { cles: ['pat', 'pomme de terre', 'pâtes', 'spag'], options: ['pommes de terre 10 lb', 'pâtes spaghetti', 'pâtes penne', 'sauce pour pâtes'] },
+      { cles: ['caf', 'café'], options: ['café moulu', 'café instantané', 'capsules de café'] },
+      { cles: ['pap', 'papier'], options: ['papier hygiénique', 'essuie-tout', 'papier mouchoirs'] },
+      { cles: ['cre', 'crème'], options: ['crème 15%', 'crème 35%', 'crème glacée'] },
+      { cles: ['eau', 'liqueur', 'pepsi', 'coke'], options: ['eau de source 24', 'pepsi 12', 'coca-cola 12', 'gatorade'] }
+    ];
 
     function enregistrerPreuve(data) {
       const idx = preuvesCache.length;
@@ -558,19 +691,40 @@ pain</textarea>
     }
 
     function detecterSuggestions() {
-      const lignes = document.getElementById('listeInput').value.split('\n');
+      const textarea = document.getElementById('listeInput');
+      const lignes = textarea.value.split('\n');
       const zone = document.getElementById('zoneSuggestions');
-      let html = '';
 
-      lignes.forEach((ligne, idx) => {
-        const mot = ligne.trim().toLowerCase();
-        if (precisionsRapides[mot]) {
-          html += `<span style="font-size:0.82rem; color:#94a3b8;">Préciser <strong>${mot}</strong> :</span>`;
-          precisionsRapides[mot].forEach(option => {
-            html += `<button type="button" class="chip" onclick="remplacerLigne(${idx}, '${option}')">${option}</button>`;
-          });
-        }
+      // Repère la ligne où se trouve le curseur en ce moment
+      const posCurseur = textarea.selectionStart || 0;
+      const indexLigneActive = textarea.value.slice(0, posCurseur).split('\n').length - 1;
+
+      const indicesAInspecter = [indexLigneActive];
+      lignes.forEach((_, idx) => {
+        if (idx !== indexLigneActive) indicesAInspecter.push(idx);
       });
+
+      let html = '';
+      const dejaAffiches = new Set();
+
+      for (const idx of indicesAInspecter) {
+        const mot = (lignes[idx] || '').trim().toLowerCase();
+        if (mot.length < 2) continue;
+
+        const groupe = catalogueSuggestions.find(g =>
+          g.cles.some(c => mot === c || (mot.length >= 3 && c.startsWith(mot)) || (mot.startsWith(c) && !g.options.includes(mot)))
+        );
+
+        if (groupe && !dejaAffiches.has(groupe)) {
+          dejaAffiches.add(groupe);
+          html += `<span style="font-size:0.82rem; color:#94a3b8;">Format exact pour <strong>${echapperHtml(mot)}</strong> :</span>`;
+          groupe.options.forEach(option => {
+            const safeOpt = option.replace(/'/g, "\\'");
+            html += `<button type="button" class="chip" onclick="remplacerLigne(${idx}, '${safeOpt}')">${echapperHtml(option)}</button>`;
+          });
+          if (idx === indexLigneActive) break; // Priorise la ligne active pendant la frappe
+        }
+      }
 
       zone.innerHTML = html;
     }
@@ -603,7 +757,7 @@ pain</textarea>
       const articles = document.getElementById('listeInput').value.split('\n').filter(l => l.trim() !== '');
 
       if (codePostal.replace(/\s+/g, '').length < 3) {
-        return alert('Entre un code postal valide (ex: J8B 1A1) pour comparer les prix de ton secteur !');
+        return alert('Entre un code postal valide (ex: J8B 2C2) pour comparer les prix de ton secteur !');
       }
       if (articles.length === 0) return alert('Ajoute au moins un article !');
 
@@ -669,8 +823,7 @@ pain</textarea>
 
     function afficherTout() {
       preuvesCache = [];
-      const inclureCostco = document.getElementById('inclureCostco').checked;
-      const magasinsFiltres = (donneesActuelles.magasinsPrincipaux || []).filter(m => inclureCostco || m.toLowerCase() !== 'costco');
+      const magasinsFiltres = obtenirMagasinsAutorises(donneesActuelles.magasinsPrincipaux || []);
       const details = donneesActuelles.details || [];
       const nbTotalDemande = details.length;
 
@@ -806,16 +959,17 @@ pain</textarea>
         `;
       }).join('');
 
-      // Mode 2 : Chasseur d'aubaines
+      // Mode 2 : Chasseur d'aubaines (uniquement parmi les magasins autorisés dans le rayon choisi)
       let totalOpt = 0;
       let trouvesOpt = 0;
       let totalOptSurArticlesGagnant = 0;
+      const nomsMagasinsAutorises = new Set(magasinsFiltres.map(m => m.toLowerCase()));
 
       document.getElementById('m2ListeArticles').innerHTML = details.map((item, idxArt) => {
         const optionsBrutes = item.optionsGlobales || [];
         const options = optionsBrutes
           .map((opt, idxOrig) => ({ opt, idxOrig }))
-          .filter(x => inclureCostco || (x.opt.magasin || '').toLowerCase() !== 'costco');
+          .filter(x => nomsMagasinsAutorises.has((x.opt.magasin || '').toLowerCase()));
 
         const idxGlobalOrig = item.indexChoixGlobal || 0;
         const selection = options.find(x => x.idxOrig === idxGlobalOrig) || options[0];
@@ -828,7 +982,7 @@ pain</textarea>
                   <div class="thumb-placeholder">❓</div>
                   <div>
                     <div style="font-weight:700;">${echapperHtml(item.article)} <span class="badge reg">Non trouvé</span></div>
-                    <div style="font-size:0.85rem; color:#94a3b8;">Aucune correspondance dans les bannières sélectionnées</div>
+                    <div style="font-size:0.85rem; color:#94a3b8;">Aucune correspondance dans les magasins de ton secteur</div>
                   </div>
                 </div>
                 <div style="font-size:1rem; font-weight:700; color:#64748b;">—</div>
@@ -897,7 +1051,7 @@ pain</textarea>
       document.getElementById('m2TotalPrix').innerText = totalOpt.toFixed(2) + ' $';
       const ecoSurMemesArticles = Math.max(0, gagnant.total - totalOptSurArticlesGagnant).toFixed(2);
       if (trouvesOpt > gagnant.trouves) {
-        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ sur les ${gagnant.trouves} articles communs avec ${gagnant.magasin} (+ ${trouvesOpt - gagnant.trouves} article${trouvesOpt - gagnant.trouves > 1 ? 's' : ''} introuvable${trouvesOpt - gagnant.trouves > 1 ? 's' : ''} chez ${gagnant.magasin})`;
+        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ sur les ${gagnant.trouves} articles communs avec ${gagnant.magasin}`;
       } else {
         const ecoVsMax = Math.max(0, plusCher.total - totalOpt).toFixed(2);
         document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ de plus que chez ${gagnant.magasin} (${ecoVsMax} $ vs ${plusCher.magasin})`;
@@ -910,7 +1064,8 @@ pain</textarea>
     function validerEtAllerEnMagasin(mode) {
       if (!donneesActuelles) return;
 
-      const inclureCostco = document.getElementById('inclureCostco').checked;
+      const magasinsFiltres = obtenirMagasinsAutorises(donneesActuelles.magasinsPrincipaux || []);
+      const nomsMagasinsAutorises = new Set(magasinsFiltres.map(m => m.toLowerCase()));
       const articlesRetenus = [];
       let totalPrevu = 0;
       let titreDestination = '';
@@ -938,9 +1093,9 @@ pain</textarea>
       } else {
         titreDestination = '⚡ Panier Optimisé / Price Match';
         donneesActuelles.details.forEach(item => {
-          const opts = (item.optionsGlobales || []).filter(o => inclureCostco || (o.magasin || '').toLowerCase() !== 'costco');
+          const opts = (item.optionsGlobales || []).filter(o => nomsMagasinsAutorises.has((o.magasin || '').toLowerCase()));
           const g = (item.optionsGlobales || [])[item.indexChoixGlobal || 0];
-          const retenu = (g && (inclureCostco || (g.magasin || '').toLowerCase() !== 'costco')) ? g : opts[0];
+          const retenu = (g && nomsMagasinsAutorises.has((g.magasin || '').toLowerCase())) ? g : opts[0];
           if (retenu) {
             totalPrevu += retenu.prix;
             articlesRetenus.push({

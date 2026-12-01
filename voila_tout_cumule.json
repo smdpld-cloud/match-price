@@ -1,0 +1,812 @@
+[
+  {
+    "nom": "En vedette",
+    "prix": 5.77,
+    "prixUnitaire": "5,77 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/a95678ae-93e0-4b95-ab82-9ae6ab5a86b3/300x300.jpg"
+  },
+  {
+    "nom": "Clementines / Mandarines 4 lbs",
+    "prix": 5.77,
+    "prixUnitaire": "5,77 $ par article",
+    "image": ""
+  },
+  {
+    "nom": "Compliments Bloc de fromage cheddar doux marbré 400 g",
+    "prix": 6.99,
+    "prixUnitaire": "1,75 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Filet de saumon",
+    "prix": 7.29,
+    "prixUnitaire": "25,12 $ par kilogramme",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/1579fb0d-5724-451b-87d1-38aca4ee3294/300x300.jpg"
+  },
+  {
+    "nom": "Kraft Beurre d’arachide crémeux 1 kg",
+    "prix": 5.97,
+    "prixUnitaire": "0,60 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Compliments Boeuf pour fondue chinoise 300 g",
+    "prix": 6.77,
+    "prixUnitaire": "2,26 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e9779fe0-2dda-48b0-96fa-7f1c9989ed8c/300x300.jpg"
+  },
+  {
+    "nom": "Attitude Fraîche Salade Mélange Printanier 142 g",
+    "prix": 2.97,
+    "prixUnitaire": "2,09 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "St-Méthode Pain grains quinoa 550 g",
+    "prix": 2.5,
+    "prixUnitaire": "0,96 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Lantic Sucre granulé 2 kg",
+    "prix": 3.49,
+    "prixUnitaire": "0,17 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/cbf60e55-46f9-4883-8f1a-1d7e5666a2bb/300x300.jpg"
+  },
+  {
+    "nom": "Poire bartlett 907 g",
+    "prix": 3.99,
+    "prixUnitaire": "0,44 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Yoplait Yop 1.5 % Yogourt à boire à la fraise 200 ml (bouteilles)",
+    "prix": 0.88,
+    "prixUnitaire": "0,44 $ par 100 ml",
+    "image": ""
+  },
+  {
+    "nom": "Nescafé Café instantané riche fait avec du café pur 170 g",
+    "prix": 6.44,
+    "prixUnitaire": "3,79 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "St-Hubert Soupe au poulet et nouilles 540 ml",
+    "prix": 3.99,
+    "prixUnitaire": "0,74 $ par 100 ml",
+    "image": ""
+  },
+  {
+    "nom": "Mikes Pizza au pepperoni lève au four congelée 805 g",
+    "prix": 6.79,
+    "prixUnitaire": "0,84 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Dare Ultimate Biscuits à l'érable 300 g",
+    "prix": 4.49,
+    "prixUnitaire": "1,50 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Healthy Choice Gourmet Steamers Dîner surgelé de poulet sucré au sésame 292 g",
+    "prix": 6.49,
+    "prixUnitaire": "2,22 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2f41da70-7390-4f84-8078-608a932323b2/300x300.jpg"
+  },
+  {
+    "nom": "Cascades Fluff Enviro Papier hygiénique 2 plis 24 rouleaux x 242 feuilles",
+    "prix": 16.99,
+    "prixUnitaire": "0,71 $ par article",
+    "image": ""
+  },
+  {
+    "nom": "Liberté Grec Yogourt 0 % nature teneur élevée en protéines 1 kg",
+    "prix": 8.49,
+    "prixUnitaire": "0,85 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Driscoll Bleuets sucrés Sweetest batch 312 g",
+    "prix": 11.99,
+    "prixUnitaire": "3,84 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b53de8b2-97ef-43a4-93ec-1ece2e565f9d/300x300.jpg"
+  },
+  {
+    "nom": "Pepsi Boisson gazeuse en emballage multiple 6 x 710 ml (bouteilles)",
+    "prix": 0.6,
+    "prixUnitaire": "0,19 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/13f156de-6d83-4fc5-8614-de94d0ec0222/300x300.jpg"
+  },
+  {
+    "nom": "Raisins verts sans pépin 908 g",
+    "prix": 11.99,
+    "prixUnitaire": "1,32 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Compliments Oranges 1.36 kg",
+    "prix": 4.99,
+    "prixUnitaire": "0,37 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/fd5ce036-10b3-49b2-bd79-00966d3d0dc5/300x300.jpg"
+  },
+  {
+    "nom": "Couronnes Brocoli 1 un",
+    "prix": 2.49,
+    "prixUnitaire": "2,49 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3700369e-7877-4dea-b4ca-599f8a0712c8/300x300.jpg"
+  },
+  {
+    "nom": "Nature Fresh Farms Dramas Tomates Cerises Rouge en Grappe 340 g",
+    "prix": 6.99,
+    "prixUnitaire": "2,06 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/327b5ee8-f0c3-4458-a989-e2a8bdcde871/300x300.jpg"
+  },
+  {
+    "nom": "Gen V Boston Laitue Vivante 1 un",
+    "prix": 2.5,
+    "prixUnitaire": "2,50 $ par article",
+    "image": ""
+  },
+  {
+    "nom": "Pommes mcintosh biologiques 907 g",
+    "prix": 3.99,
+    "prixUnitaire": "0,44 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Champignon blanc entier 454 g",
+    "prix": 5,
+    "prixUnitaire": "1,10 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Pomme macintosh 1 un",
+    "prix": 1.1,
+    "prixUnitaire": "1,10 $ par article",
+    "image": ""
+  },
+  {
+    "nom": "Dare Normandie Biscuits sablés au chocolat 280 g",
+    "prix": 4.49,
+    "prixUnitaire": "1,60 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Dare Meteo Biscuits caramel 280 g",
+    "prix": 4.49,
+    "prixUnitaire": "1,60 $ par 100 g",
+    "image": ""
+  },
+  {
+    "nom": "Compliments Pâtes alimentaires lasagne 500 g",
+    "prix": 2.99,
+    "prixUnitaire": "0,60 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2715a54d-0655-434c-8b8f-67eef811a060/300x300.jpg"
+  },
+  {
+    "nom": "Energizer Piles max AA 12 un",
+    "prix": 12.99,
+    "prixUnitaire": "1,08 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b811165f-1d4b-4b76-b4b6-4abdba18047d/300x300.jpg"
+  },
+  {
+    "nom": "Compliments Liquide lave glace 3.78 L",
+    "prix": 2.75,
+    "prixUnitaire": "0,07 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/cfcf076a-401d-43e5-9f5c-d72d3cd57704/300x300.jpg"
+  },
+  {
+    "nom": "Glucerna Substitut repas au chocolat 6 x 237 ml",
+    "prix": 15.99,
+    "prixUnitaire": "1,12 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e0c11481-a74e-49eb-8c2c-d25f8bdf9bba/300x300.jpg"
+  },
+  {
+    "nom": "Baby Gourmet Apple Blueberry Crisp Baby Food Jar 113 ml",
+    "prix": 1.99,
+    "prixUnitaire": "1,76 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/24075de2-2c7d-40f9-b950-2011cb894fd8/300x300.jpg"
+  },
+  {
+    "nom": "Mio Aromatisant d’eau liquide vitamines mûre sauvage-framboise 48 ml",
+    "prix": 4.29,
+    "prixUnitaire": "8,94 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/31e540dd-421a-4f27-8e49-b3976e0f50d7/300x300.jpg"
+  },
+  {
+    "nom": "BSA Bière lime-citron sure sans alcool 473 ml",
+    "prix": 0.1,
+    "prixUnitaire": "0,74 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b2860fdb-f70d-4a36-ba47-3554f431dcae/300x300.jpg"
+  },
+  {
+    "nom": "McCormick gourmet Persils flocons 5 g",
+    "prix": 4.24,
+    "prixUnitaire": "84,80 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/dd7a1643-7bad-4939-bbd7-d237ac6d50e1/300x300.jpg"
+  },
+  {
+    "nom": "Janes Cabillaud pané cru au citron et au poivre 545 g",
+    "prix": 15.99,
+    "prixUnitaire": "2,93 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/93135c82-6671-4a5e-81ea-d54ab16309f5/300x300.jpg"
+  },
+  {
+    "nom": "Gosselin Smokehouses Macaroni Fromage saumon fumé 600 g",
+    "prix": 17.99,
+    "prixUnitaire": "3,00 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3178053c-67ca-41e8-a45c-a24d74ebdb3a/300x300.jpg"
+  },
+  {
+    "nom": "Betty Crocker Scribblers décoration glaçage couleurs classiques 76 g",
+    "prix": 4.99,
+    "prixUnitaire": "6,57 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/915afc7f-b135-4696-8f7c-26dcc43a104c/300x300.jpg"
+  },
+  {
+    "nom": "Aveeno Gel à raser apaisant 198 g",
+    "prix": 7.49,
+    "prixUnitaire": "3,78 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/21150744-9d22-45a4-92ee-73583a368b05/300x300.jpg"
+  },
+  {
+    "nom": "St-Hubert Mélange pour Biscuits au sucre à la crème 450 g",
+    "prix": 5.49,
+    "prixUnitaire": "1,22 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/278d9bd5-8651-4947-95c9-937defb18252/300x300.jpg"
+  },
+  {
+    "nom": "Bob's Red Mill Farine de gluten 567 g",
+    "prix": 11.99,
+    "prixUnitaire": "2,11 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3a3460b6-2139-4f1f-a250-1336b6be2bd7/300x300.jpg"
+  },
+  {
+    "nom": "Cholula Mélange d'assaisonnement taco chili ail doux 28 g",
+    "prix": 1.79,
+    "prixUnitaire": "6,39 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/901fe9a2-ab4f-479b-aa57-d7a52ca8975e/300x300.jpg"
+  },
+  {
+    "nom": "Gelée de Pomme 300 ml",
+    "prix": 5.29,
+    "prixUnitaire": "1,76 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/16c57803-3d7d-4f23-a4cf-a1a38b3a6e8b/300x300.jpg"
+  },
+  {
+    "nom": "Ben's Original Contenant de Riz saveur de poulet rôti 68 g",
+    "prix": 2.75,
+    "prixUnitaire": "4,04 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ffb3efcf-5881-4719-8f88-e39d14b507e0/300x300.jpg"
+  },
+  {
+    "nom": "Hans Freitag desiree Gaufrettes assorties 300 G",
+    "prix": 3.99,
+    "prixUnitaire": "1,33 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/629bfcbf-5a92-4ab2-871a-78fa5033d50c/300x300.jpg"
+  },
+  {
+    "nom": "Tim Hortons Café K-Cup décaféiné 48 un",
+    "prix": 41.99,
+    "prixUnitaire": "0,87 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ecdbeb2a-5691-4405-851f-9002d2a15cb2/300x300.jpg"
+  },
+  {
+    "nom": "Attitude Bébé Liquide vaisselle 700 ml",
+    "prix": 4.99,
+    "prixUnitaire": "0,71 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ba7b3164-e0be-465e-9bd2-81ba38b52f52/300x300.jpg"
+  },
+  {
+    "nom": "Yupik Mélange bonne fête collation 185 g",
+    "prix": 6.39,
+    "prixUnitaire": "3,45 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/4f8749d5-66b8-48ec-a5c9-fe9605519eda/300x300.jpg"
+  },
+  {
+    "nom": "5 Cobalt Gomme sans sucre saveur de menthe 15 palettes 1 paquets",
+    "prix": 2.49,
+    "prixUnitaire": "2,49 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/4e3073b8-8819-437b-9299-a66b6f9ed790/300x300.jpg"
+  },
+  {
+    "nom": "Fever-Tree Petillante Pamplemousse Rose 8 x 150 ml (canettes)",
+    "prix": 0.8,
+    "prixUnitaire": "0,98 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b0b9187d-9378-405a-85db-6dc61701c299/300x300.jpg"
+  },
+  {
+    "nom": "Sweet Sixteen Bonbons mélange jujubes et yummies 325 g",
+    "prix": 6.49,
+    "prixUnitaire": "2,00 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/26b8b370-c698-4dd5-9928-a3afa65170cc/300x300.jpg"
+  },
+  {
+    "nom": "Statera Mocktail Sex On The Peach sans alcool 355 ml (canette)",
+    "prix": 0.1,
+    "prixUnitaire": "0,92 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/88025c09-550f-480b-bd64-2f50310bfcee/300x300.jpg"
+  },
+  {
+    "nom": "L'Oreal Hyaluron Pure Shampooing purifiant 375 ml",
+    "prix": 6.99,
+    "prixUnitaire": "1,86 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ed87fc93-3fa8-4922-ac18-0fcf633f4428/300x300.jpg"
+  },
+  {
+    "nom": "The Unscented Company Savon à main bouteille en verre 500 ml",
+    "prix": 8.99,
+    "prixUnitaire": "1,93 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e9cc051b-745a-4c07-b8f7-c63271346bdd/300x300.jpg"
+  },
+  {
+    "nom": "Colgate Brosse à dents mince souple",
+    "prix": 4.99,
+    "prixUnitaire": "4,99 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0ca080ee-e03c-4b10-aa64-889fac58463a/300x300.jpg"
+  },
+  {
+    "nom": "Sensible Portions Collations pailles aux légumes cheddar 120 g",
+    "prix": 4.19,
+    "prixUnitaire": "3,49 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b3ec63a9-32da-40a1-9729-83e2620a3885/300x300.jpg"
+  },
+  {
+    "nom": "Compliments Spritz Boisson pétillante à l'arôme de cocktail 4 x 330 ml (canettes)",
+    "prix": 0.4,
+    "prixUnitaire": "0,42 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0d7d35b4-d802-4cb1-a77d-e0c92006f0ff/300x300.jpg"
+  },
+  {
+    "nom": "Café William Grains torréfaction mi-corsée mouture espresso vision 300 g",
+    "prix": 14.99,
+    "prixUnitaire": "5,00 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/7d61429e-29ba-4148-b38d-51fd3bbab8c9/300x300.jpg"
+  },
+  {
+    "nom": "RICARDO Bouillon à fondue saveur orientale 1 L",
+    "prix": 5.99,
+    "prixUnitaire": "0,60 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/6e35d683-10c5-4f36-b075-1bbe7cf94ef4/300x300.jpg"
+  },
+  {
+    "nom": "Riso Bello Risotto aux champignons 175 g",
+    "prix": 5.09,
+    "prixUnitaire": "2,91 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0dfafc9a-2eab-4ef4-aaa1-301bc39d8396/300x300.jpg"
+  },
+  {
+    "nom": "Compliments Mélange du randonneur cocktail de canneberges 400 g",
+    "prix": 5.99,
+    "prixUnitaire": "1,50 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/6b4347c7-1eaa-4529-b2c8-d19944b6dc2d/300x300.jpg"
+  },
+  {
+    "nom": "Pillsbury Pâte à biscuits sucre 468 g",
+    "prix": 5.49,
+    "prixUnitaire": "1,17 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9abf7e57-1245-40eb-a2be-ca3b6ea2ed21/300x300.jpg"
+  },
+  {
+    "nom": "La Belle Bretagne Rillettes Porc et Lapin 100 g",
+    "prix": 5.99,
+    "prixUnitaire": "5,99 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9afb65f4-b6bb-4379-9b48-a8295e8220a1/300x300.jpg"
+  },
+  {
+    "nom": "PB&Me Beurre d'arachide en poudre sans gluten 200 g",
+    "prix": 6.79,
+    "prixUnitaire": "3,40 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2cd01660-8e15-461d-94d9-7ef27c8611e0/300x300.jpg"
+  },
+  {
+    "nom": "Cracker Barrel Mélange gourmet de fromages râpés 300 g",
+    "prix": 8.49,
+    "prixUnitaire": "2,83 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e57f10af-9718-4238-8d29-55bd6b6e32d2/300x300.jpg"
+  },
+  {
+    "nom": "Downy Rehausseur de parfum pour lessive brume océanique légère 853 g",
+    "prix": 28.49,
+    "prixUnitaire": "3,34 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b5194188-293a-4bd2-995d-38810d8e3ff9/300x300.jpg"
+  },
+  {
+    "nom": "Gain Original Détergent à lessive 2.395 L",
+    "prix": 12.99,
+    "prixUnitaire": "0,54 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3c54c355-32a7-4ede-8e1d-7982ee8ae544/300x300.jpg"
+  },
+  {
+    "nom": "Campbell's Soupe Condensée Ail et Parmesan aux Fines Herbes 284 ml",
+    "prix": 2.5,
+    "prixUnitaire": "0,88 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/cd5908d3-d6de-40cb-a9ff-1c09de8bbb9c/300x300.jpg"
+  },
+  {
+    "nom": "Degree Men Ultraclear Antisudorifique en vaporisateur à sec black + white 107 g",
+    "prix": 7.99,
+    "prixUnitaire": "7,47 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/42cc37a5-d72d-440d-beb8-ce2ca811efc5/300x300.jpg"
+  },
+  {
+    "nom": "Heinz Sauce style mayonnaise mayochup 340 ml",
+    "prix": 4.99,
+    "prixUnitaire": "1,47 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/d89eec2a-4006-4259-81aa-999cee8867a3/300x300.jpg"
+  },
+  {
+    "nom": "BSA IPA Douce Bière non alcoolisés 473 ml",
+    "prix": 0.1,
+    "prixUnitaire": "0,74 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ec079f67-2a5e-4d24-9cb9-ab34bfd72412/300x300.jpg"
+  },
+  {
+    "nom": "Incognito Serviettes hygiéniques maxi de nuit avec ailes 16 un",
+    "prix": 4.49,
+    "prixUnitaire": "0,28 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ffffd851-b1ac-4271-b548-cd37880f3f23/300x300.jpg"
+  },
+  {
+    "nom": "Barrfly Mocktails Caisse Mixte sans alcool 9 x 355 ml (canettes)",
+    "prix": 0.9,
+    "prixUnitaire": "0,59 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ec200e47-927d-4d7b-a4f8-552b3e324f52/300x300.jpg"
+  },
+  {
+    "nom": "Compliments Bouchées de poulet en croûte de bretzel miel et harissa surgelées 240 g",
+    "prix": 10.99,
+    "prixUnitaire": "4,58 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0e8db03a-9705-4a7c-a94e-03fc5ee6aad4/300x300.jpg"
+  },
+  {
+    "nom": "Panache Barres de crème glacée mistletoe novelty wish 4 x 72 ml",
+    "prix": 6.79,
+    "prixUnitaire": "2,36 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ac63e1d5-7732-4cd0-b887-20620acefbc7/300x300.jpg"
+  },
+  {
+    "nom": "The Green Beaver Company Dentifrice à la menthe fraîche extra blanchissante 100 g",
+    "prix": 7.29,
+    "prixUnitaire": "7,29 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/04c87e2d-86a4-4e7b-a4b2-270abb6dd20b/300x300.jpg"
+  },
+  {
+    "nom": "Heinz Sauce style mayonnaise piri piri 340 ml",
+    "prix": 4.99,
+    "prixUnitaire": "1,47 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0766ac1e-1d2d-4fb2-ab8c-15d6dfac393d/300x300.jpg"
+  },
+  {
+    "nom": "FitCook Foodz Café Sirop pacanes pralinées à l'érable 500 ml",
+    "prix": 9.99,
+    "prixUnitaire": "2,00 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/5f3f1f2a-e0e8-4ed8-8f26-0c68d3c37214/300x300.jpg"
+  },
+  {
+    "nom": "Matt & Steve's César rimmer 150 g",
+    "prix": 5.29,
+    "prixUnitaire": "3,53 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/76c8c4d7-3071-4e83-a95f-6964b2dda556/300x300.jpg"
+  },
+  {
+    "nom": "Mio Mélange pour boisson en poudre punch aux fruits zero sucre 26 g",
+    "prix": 4.29,
+    "prixUnitaire": "16,50 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3a486ca4-41fb-47ca-bff2-7485fee2fe87/300x300.jpg"
+  },
+  {
+    "nom": "Aylmer Tomates entières sans sel ajouté 796 ml",
+    "prix": 2.69,
+    "prixUnitaire": "0,34 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/4e4ee328-1abd-44c8-9e74-4ec0d3e897cd/300x300.jpg"
+  },
+  {
+    "nom": "La Lichée Tartinade caramel à l'érable 290 g",
+    "prix": 8.99,
+    "prixUnitaire": "3,10 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/207f83bb-7389-4492-a403-61440bad887e/300x300.jpg"
+  },
+  {
+    "nom": "Bio-Kidz Plus Probiotique Lait fermenté biologique aux fraises Sans gluten 6 x 98 g",
+    "prix": 14.99,
+    "prixUnitaire": "2,55 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/c2b50346-0643-451b-afc1-9eedfa8c383a/300x300.jpg"
+  },
+  {
+    "nom": "L'Oréal Paris Hyaluron Plump Revitalisant cheveux déshydratés 375 ml",
+    "prix": 6.99,
+    "prixUnitaire": "1,86 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e4e523f0-361e-4454-8a31-6441dba33c66/300x300.jpg"
+  },
+  {
+    "nom": "Club House Extrait d'amande artificiel 43 ml",
+    "prix": 3.99,
+    "prixUnitaire": "9,28 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/deef3f31-c71d-4543-aa4b-96d4c0d40655/300x300.jpg"
+  },
+  {
+    "nom": "Betty Crocker Pommes de terre en tranches cheddar et bacon 148 g",
+    "prix": 3.29,
+    "prixUnitaire": "2,22 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/dc02ac70-271a-4acc-9f3b-60a3f45e4528/300x300.jpg"
+  },
+  {
+    "nom": "Hostdefense Cordychi Supplément stress fatigue 60 un",
+    "prix": 52.99,
+    "prixUnitaire": "0,88 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9cc188ae-e024-4e01-a8e9-6a2beafa7f67/300x300.jpg"
+  },
+  {
+    "nom": "Tradition Beverage limonade lime petillante 750 ml",
+    "prix": 0.25,
+    "prixUnitaire": "0,73 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/73ebfe09-08aa-4a03-b1a1-05fcd78fa198/300x300.jpg"
+  },
+  {
+    "nom": "Secret Deodorant non parfumé 73 g",
+    "prix": 4.99,
+    "prixUnitaire": "6,84 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b48ff1c9-503f-4772-910f-3dc263a4b3f6/300x300.jpg"
+  },
+  {
+    "nom": "The Green Beaver Company Antisudorifique bliss vanille 50 g",
+    "prix": 10.99,
+    "prixUnitaire": "21,98 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ab21fbd7-8685-49ad-bd4f-e27ebf358651/300x300.jpg"
+  },
+  {
+    "nom": "Windsor Sel Rose Hymalayen Gros 500 g",
+    "prix": 6.99,
+    "prixUnitaire": "1,40 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ff7908f9-9fdf-4b4a-8721-a4f98ada76d6/300x300.jpg"
+  },
+  {
+    "nom": "Rougié Gras Canard 290 g",
+    "prix": 8.99,
+    "prixUnitaire": "3,10 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/762692b5-d76b-423b-9aa0-e70ff892914e/300x300.jpg"
+  },
+  {
+    "nom": "Café Napoleon Café Espresso Intenso grain entier biologique 650 g",
+    "prix": 24.99,
+    "prixUnitaire": "3,84 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/febcd45b-dec3-4ea5-8735-9a8c804774e4/300x300.jpg"
+  },
+  {
+    "nom": "Lysol Nettoyant multi-usage Brand New Day à la lavande et à la fleur de coton 950 ml",
+    "prix": 5.99,
+    "prixUnitaire": "0,63 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e1d5307a-1d74-4756-8240-f79a6fa5064e/300x300.jpg"
+  },
+  {
+    "nom": "Cora Sirop à Saveur de Vanille 500 ml",
+    "prix": 3.99,
+    "prixUnitaire": "0,80 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/11f28892-a673-45d3-bd80-f37b2b9854ef/300x300.jpg"
+  },
+  {
+    "nom": "Romeos Gin Sour sans alcool 4 x 355 ml (canettes)",
+    "prix": 0.4,
+    "prixUnitaire": "0,63 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/f2124e08-26e4-43b5-8945-7a6e7e27742e/300x300.jpg"
+  },
+  {
+    "nom": "Tic Tac Bonbons à la menthe et au fruit du dragon 29 g",
+    "prix": 1.79,
+    "prixUnitaire": "6,17 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/90ccf309-dc35-4cbe-8f74-1ac003c32c95/300x300.jpg"
+  },
+  {
+    "nom": "Nutiva Huile de noix de coco raffinée biologique 860 ml",
+    "prix": 11.99,
+    "prixUnitaire": "1,39 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/f683da2d-bf66-4834-b7b7-3eb457c98775/300x300.jpg"
+  },
+  {
+    "nom": "Ferrero Rocher Carrés de Chocolat Assortis avec Noisettes et Pépites Croquantes 105 g",
+    "prix": 6.99,
+    "prixUnitaire": "6,66 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9b365f92-ed9a-4ad3-aea6-24a0b160e99f/300x300.jpg"
+  },
+  {
+    "nom": "Always Serviettes hygiéniques maxi pour nuit avec ailes 26 un",
+    "prix": 11.49,
+    "prixUnitaire": "0,44 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/886e54a5-81ce-429b-9799-e0e6681c401b/300x300.jpg"
+  },
+  {
+    "nom": "Giacomo Chocolat belge au lait caramel 45 g",
+    "prix": 1.99,
+    "prixUnitaire": "4,42 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/5e02ee37-7268-44a2-b3d0-41f83d631945/300x300.jpg"
+  },
+  {
+    "nom": "Mazola Huile de maïs pure à 100% 2.84 L",
+    "prix": 18.99,
+    "prixUnitaire": "0,67 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/f72ead88-d254-41c4-9f95-00dab0fcdd90/300x300.jpg"
+  },
+  {
+    "nom": "Always Protège-slip quotidien sans aile 68 un",
+    "prix": 11.49,
+    "prixUnitaire": "0,17 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/35506743-a698-414e-a957-2dd014dccc88/300x300.jpg"
+  },
+  {
+    "nom": "Le Grec Authentique Vinaigrette 350 ml",
+    "prix": 3.99,
+    "prixUnitaire": "1,14 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/ae8c72a8-9d64-40ad-bf2a-f815dbafd3ac/300x300.jpg"
+  },
+  {
+    "nom": "Native Coconut & Vanilla Conditioner 487 ml",
+    "prix": 13.99,
+    "prixUnitaire": "2,87 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9b403a7c-accf-41aa-84d7-a254f14150da/300x300.jpg"
+  },
+  {
+    "nom": "Dentyne Ice Gommes à mâcher à la menthe poivrée 12 un",
+    "prix": 1.29,
+    "prixUnitaire": "0,11 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/7a9f29b2-55b4-4369-9c09-9080ab3c659c/300x300.jpg"
+  },
+  {
+    "nom": "Tampax Tampons super 40 un",
+    "prix": 11.49,
+    "prixUnitaire": "0,29 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/9c2330c9-b7b7-41bb-8615-408e61142efa/300x300.jpg"
+  },
+  {
+    "nom": "Elan Raisins Thompson Séchés au soleil biologique 225 g",
+    "prix": 3.99,
+    "prixUnitaire": "1,77 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2dd1d16b-a234-4d44-aab4-f63dea4dccab/300x300.jpg"
+  },
+  {
+    "nom": "Compliments Fromage Non Affiné à Pâte Demi-Ferme Style Halloumi fines herbes épicées 200 g",
+    "prix": 7.49,
+    "prixUnitaire": "3,75 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0656b082-c122-4cf0-b7f5-d0dbcc453aea/300x300.jpg"
+  },
+  {
+    "nom": "Lysol Désodorisant brise océanique 283 g",
+    "prix": 5.99,
+    "prixUnitaire": "2,12 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2d7d7bac-a8a0-4645-a69f-3e61aece359f/300x300.jpg"
+  },
+  {
+    "nom": "Caprina Savon à Main Coriandre & Olive 500 ml",
+    "prix": 5.99,
+    "prixUnitaire": "1,20 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/f24d4526-dccd-46b9-bc09-24fd231a60f4/300x300.jpg"
+  },
+  {
+    "nom": "Nivea Gel douche revitalisant à la noix de coco 500 ml",
+    "prix": 6.49,
+    "prixUnitaire": "1,30 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/455e8dcf-358c-47a8-b3d0-9d139d1f5614/300x300.jpg"
+  },
+  {
+    "nom": "Food For Life Ezekiel 4:9 Pain germés à la cannelle et raisin biologique 680 g (congelés)",
+    "prix": 10.79,
+    "prixUnitaire": "1,59 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e9b44b47-59be-4280-ae6f-bdb2e06cec6c/300x300.jpg"
+  },
+  {
+    "nom": "Suwong Mélange à sauce pour côtes levées 142 g",
+    "prix": 2.99,
+    "prixUnitaire": "2,11 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/33bab8f8-ea20-418c-8e01-0642741f58e3/300x300.jpg"
+  },
+  {
+    "nom": "Attitude Little Leaves Shampoing et revitalisant 2 en 1 amande 473 ml",
+    "prix": 10.99,
+    "prixUnitaire": "2,32 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/dbbfaade-9128-4a13-a187-172d8b57a7ff/300x300.jpg"
+  },
+  {
+    "nom": "Clef des Champs Tisane menthe poivrée biologique 40 g",
+    "prix": 4.69,
+    "prixUnitaire": "11,73 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/99653a97-1fbb-4cd7-bc6b-dc8c855f70ac/300x300.jpg"
+  },
+  {
+    "nom": "Downy Ultra Soft Assouplissant Lavande et Gousse de Vanille 780 ml",
+    "prix": 6.99,
+    "prixUnitaire": "0,90 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/5910bfdc-442e-47d9-9189-195568bf384a/300x300.jpg"
+  },
+  {
+    "nom": "Melitta Café de luxe colombien torréfaction moyenne 652 g",
+    "prix": 24.49,
+    "prixUnitaire": "3,76 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/fd164724-2237-4218-9983-0a511c4912d5/300x300.jpg"
+  },
+  {
+    "nom": "Clef des Champs Grippethé rhume et grippe biologique 55 g",
+    "prix": 9.99,
+    "prixUnitaire": "18,16 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/83cf5e9b-3f6e-4618-bdba-b281181d4ad6/300x300.jpg"
+  },
+  {
+    "nom": "A.Vogel Échinaforce pour le mal de gorge dans un vaporisateur 30 ml",
+    "prix": 16.99,
+    "prixUnitaire": "56,63 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/00abb06d-576a-48f7-abb5-2cf97f46e9a9/300x300.jpg"
+  },
+  {
+    "nom": "Whiskas Sélections de viande Nourriture sèche pour chats avec poulet 4 kg",
+    "prix": 18.99,
+    "prixUnitaire": "0,47 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/0dcfa9ae-de9d-4b9b-bd3f-8ba1f236565d/300x300.jpg"
+  },
+  {
+    "nom": "Ricardo Fondue Beef Onion Less Salt Broth 1 L",
+    "prix": 5.99,
+    "prixUnitaire": "0,06 $ par 10 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/1eb73370-c1a8-4bad-a09a-65df58877cee/300x300.jpg"
+  },
+  {
+    "nom": "Tim Hortons Café Vanille Français mouture fine 30 capsules K-Cup",
+    "prix": 26.49,
+    "prixUnitaire": "0,88 $ par article",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/b499a5ef-9c1c-424d-926a-206226f5c190/300x300.jpg"
+  },
+  {
+    "nom": "Red Bull The Peach Edition Boisson énergisante pêche blanche 355 ml (canette)",
+    "prix": 0.1,
+    "prixUnitaire": "1,13 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/82239833-ba89-4893-b113-28d715561276/300x300.jpg"
+  },
+  {
+    "nom": "Kellogg's Céréale Cocoa Loops 261 g",
+    "prix": 3.33,
+    "prixUnitaire": "1,28 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/eb25e99c-8b8d-4f27-b41f-7c21aa140397/300x300.jpg"
+  },
+  {
+    "nom": "Ocean Spray Cocktail aux canneberges et à l'ananas 1.89 L",
+    "prix": 0.1,
+    "prixUnitaire": "0,26 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/2e54e86d-a886-4dbb-aa13-8266a0165e2a/300x300.jpg"
+  },
+  {
+    "nom": "Prana Graines de chia noir entier biologiques 1 kg",
+    "prix": 17.99,
+    "prixUnitaire": "17,99 $ par kilogramme",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/045b63b7-c272-4c6f-9f14-b64db7fda4ca/300x300.jpg"
+  },
+  {
+    "nom": "Tide Lessive liquide Ultra Coldwater 887 ml",
+    "prix": 9.99,
+    "prixUnitaire": "1,13 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/3daac623-2f25-4c14-9447-bf58a26f39bf/300x300.jpg"
+  },
+  {
+    "nom": "Moishes Cornichons épicés 1 L",
+    "prix": 6.99,
+    "prixUnitaire": "0,70 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/fbc9c745-5703-497a-935a-94f352ad0b4b/300x300.jpg"
+  },
+  {
+    "nom": "KITKAT Chunky Gaufrettes au chocolat au lait format géant 2 un 85 g",
+    "prix": 2.75,
+    "prixUnitaire": "3,24 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/1479d1da-840f-492d-94d7-ea7bc9784dee/300x300.jpg"
+  },
+  {
+    "nom": "Land Art Vitamine D3 13.5 ml",
+    "prix": 16.99,
+    "prixUnitaire": "125,85 $ par 100 ml",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/e975bc7a-af04-45b7-b217-1f3478ffebe8/300x300.jpg"
+  },
+  {
+    "nom": "Camille Bloch Barre de chocolat noir 60% fourré à la mousse au chocolat 100 g",
+    "prix": 6.99,
+    "prixUnitaire": "6,99 $ par 100 g",
+    "image": "https://voila.ca/images-v3/2d92d19c-0354-49c0-8a91-5260ed0bf531/405eb50a-0224-4b95-9512-769ef4f9cdce/300x300.jpg"
+  }
+]
