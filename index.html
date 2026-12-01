@@ -341,43 +341,52 @@ pain</textarea>
       if (fsa === 'J8B') {
         return {
           valide: true,
-          texte: '📍 Sainte-Adèle (IGA, Metro, Maxi sur place)',
+          texte: '📍 Sainte-Adèle',
           nomVille: 'Sainte-Adèle',
           ville: ['IGA', 'Metro', 'Maxi'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
         };
       }
+      if (fsa === 'J8C' || fsa === 'J8L') {
+        return {
+          valide: true,
+          texte: '📍 Sainte-Agathe-des-Monts',
+          nomVille: 'Sainte-Agathe-des-Monts',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart', 'Provigo']
+        };
+      }
+      if (fsa === 'J8E') {
+        return {
+          valide: true,
+          texte: '📍 Mont-Tremblant',
+          nomVille: 'Mont-Tremblant',
+          ville: ['IGA', 'Metro', 'Maxi'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart']
+        };
+      }
       if (fsa === 'J0R') {
         return {
           valide: true,
-          texte: '📍 Saint-Sauveur / Piedmont (IGA, Metro, Super C, Provigo)',
+          texte: '📍 Saint-Sauveur / Piedmont',
           nomVille: 'Saint-Sauveur',
           ville: ['IGA', 'Metro', 'Super C', 'Provigo'],
           secteur: ['IGA', 'Metro', 'Super C', 'Provigo', 'Maxi']
         };
       }
-      if (/^J8[A-H]/.test(fsa)) {
+      if (fsa === 'J0T') {
         return {
           valide: true,
-          texte: '📍 Secteur Sainte-Adèle / Val-David',
-          nomVille: 'Secteur local',
-          ville: ['IGA', 'Metro', 'Maxi'],
-          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+          texte: '📍 Secteur J0T (Hautes-Laurentides)',
+          nomVille: 'Secteur J0T',
+          ville: ['IGA', 'Metro', 'Maxi', 'Super C'],
+          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart']
         };
       }
-      if (/^J8[L-Z]|^J0T/.test(fsa)) {
+      if (fsa === 'J7Y' || fsa === 'J7Z') {
         return {
           valide: true,
-          texte: '📍 Secteur Sainte-Agathe / Tremblant',
-          nomVille: 'Sainte-Agathe',
-          ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart'],
-          secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart', 'Provigo']
-        };
-      }
-      if (/^J7[Y-Z]|^J5[L-R]/.test(fsa)) {
-        return {
-          valide: true,
-          texte: '📍 Secteur Saint-Jérôme / Mirabel',
+          texte: '📍 Saint-Jérôme',
           nomVille: 'Saint-Jérôme',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
@@ -386,7 +395,7 @@ pain</textarea>
       if (/^J7[A-X]|^J6[W-Z]/.test(fsa)) {
         return {
           valide: true,
-          texte: '📍 Rive-Nord (Blainville / Terrebonne)',
+          texte: '📍 Rive-Nord (' + fsa + ')',
           nomVille: 'Rive-Nord',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
@@ -395,16 +404,16 @@ pain</textarea>
       if (/^H7/.test(fsa) || lettre === 'H' || /^J4|^J3/.test(fsa) || lettre === 'G') {
         return {
           valide: true,
-          texte: '📍 Grand centre (' + fsa + ')',
-          nomVille: 'Secteur local',
+          texte: '📍 Secteur ' + fsa,
+          nomVille: fsa,
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
         };
       }
       return {
         valide: true,
-        texte: '📍 Secteur : Québec (' + fsa + ')',
-        nomVille: 'Ma ville',
+        texte: '📍 Secteur ' + fsa,
+        nomVille: fsa,
         ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo'],
         secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
       };
