@@ -469,8 +469,7 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
         titre: estRepli ? `${baseTitre} (Alternatif)` : baseTitre,
         magasin: s.merchant_name,
         image: imageEstValide(imgRaw) ? imgRaw : '',
-        valideJusqua: s.valid_to ? s.valid_to.split('T')[0] : '',
-        estAlternatif: estRepli
+        valideJusqua: s.valid_to ? s.valid_to.split('T')[0] : ''
       };
     });
 
@@ -507,8 +506,7 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
         titre: labelTitre,
         magasin: magasin,
         image: imageEstValide(offre.image) ? offre.image : '',
-        valideJusqua: '',
-        estAlternatif: estRepli
+        valideJusqua: ''
       };
     });
 
@@ -572,52 +570,45 @@ async function analyserUnArticle(articleBrut, cp, exclureEnLigne, magasinsActifs
   let speciauxNiv2 = null;
 
   const optionsParMagasin = {};
-  const alternativesParMagasin = {};
   const indexChoixMagasin = {};
 
   for (const magasin of magasinsActifs) {
     indexChoixMagasin[magasin] = 0;
 
-    const offresExactes = trierOffres(
-      construireOffresMagasin(magasin, speciauxExact, catalogueExact, quantite, poidsCharcuterieGrammes, false),
-      requeteRecherche
-    ).slice(0, 4);
+    let offresMagasin = construireOffresMagasin(
+      magasin, speciauxExact, catalogueExact, quantite, poidsCharcuterieGrammes, false
+    );
 
-    let alternatives = [];
-    if (offresExactes.length === 0) {
-      if (reqNiveau1 && reqNiveau1 !== normaliser(requeteRecherche)) {
-        if (catalogueNiv1 === null) {
-          catalogueNiv1 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau1);
-          speciauxNiv1 = await rechercherFlipp(cp, reqNiveau1, exclureEnLigne);
-        }
-        alternatives = construireOffresMagasin(
-          magasin, speciauxNiv1, catalogueNiv1, quantite, poidsCharcuterieGrammes, true
-        );
+    if (offresMagasin.length === 0 && reqNiveau1 && reqNiveau1 !== normaliser(requeteRecherche)) {
+      if (catalogueNiv1 === null) {
+        catalogueNiv1 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau1);
+        speciauxNiv1 = await rechercherFlipp(cp, reqNiveau1, exclureEnLigne);
       }
-      if (alternatives.length === 0 && reqNiveau2 && reqNiveau2 !== reqNiveau1 && reqNiveau2.length >= 3) {
-        if (catalogueNiv2 === null) {
-          catalogueNiv2 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau2);
-          speciauxNiv2 = await rechercherFlipp(cp, reqNiveau2, exclureEnLigne);
-        }
-        alternatives = construireOffresMagasin(
-          magasin, speciauxNiv2, catalogueNiv2, quantite, poidsCharcuterieGrammes, true
-        );
-      }
+      offresMagasin = construireOffresMagasin(
+        magasin, speciauxNiv1, catalogueNiv1, quantite, poidsCharcuterieGrammes, true
+      );
     }
 
-    optionsParMagasin[magasin] = offresExactes;
-    alternativesParMagasin[magasin] = trierOffres(alternatives, requeteRecherche).slice(0, 4);
+    if (offresMagasin.length === 0 && reqNiveau2 && reqNiveau2 !== reqNiveau1 && reqNiveau2.length >= 3) {
+      if (catalogueNiv2 === null) {
+        catalogueNiv2 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau2);
+        speciauxNiv2 = await rechercherFlipp(cp, reqNiveau2, exclureEnLigne);
+      }
+      offresMagasin = construireOffresMagasin(
+        magasin, speciauxNiv2, catalogueNiv2, quantite, poidsCharcuterieGrammes, true
+      );
+    }
+
+    optionsParMagasin[magasin] = trierOffres(offresMagasin, requeteRecherche).slice(0, 4);
   }
 
   completerImagesManquantes(optionsParMagasin);
-  completerImagesManquantes(alternativesParMagasin);
 
   const toutesLesOffres = trierOffres(Object.values(optionsParMagasin).flat(), requeteRecherche).slice(0, 6);
 
   return {
     article,
     optionsParMagasin,
-    alternativesParMagasin,
     optionsGlobales: toutesLesOffres,
     indexChoixMagasin,
     indexChoixGlobal: 0

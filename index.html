@@ -783,16 +783,6 @@ pain</textarea>
       afficherTout();
     }
 
-    function accepterAlternativeMagasin(indexArticle, idxMagasin, idxAlt) {
-      const magasin = donneesActuelles.magasinsPrincipaux[idxMagasin];
-      const item = donneesActuelles.details[indexArticle];
-      const alt = (item.alternativesParMagasin && item.alternativesParMagasin[magasin] || [])[idxAlt];
-      if (!magasin || !alt) return;
-      item.optionsParMagasin[magasin] = [alt, ...item.alternativesParMagasin[magasin].filter((_, i) => i !== idxAlt)];
-      item.indexChoixMagasin[magasin] = 0;
-      afficherTout();
-    }
-
     function choisirOptionGlobal(indexArticle, nouvelIndex) {
       donneesActuelles.details[indexArticle].indexChoixGlobal = nouvelIndex;
       afficherTout();
@@ -883,14 +873,6 @@ pain</textarea>
         const choix = options[idxChoix];
 
         if (!choix) {
-          const alts = (item.alternativesParMagasin && item.alternativesParMagasin[magasinSelectionne]) || [];
-          const altsHtml = alts.map((alt, idxAlt) => `
-            <div class="alt-item" onclick="accepterAlternativeMagasin(${idxArt}, ${idxMagSelectionne}, ${idxAlt})">
-              <span>↳ Choisir plutôt : <strong>${echapperHtml(alt.titre)}</strong> (${alt.type})${alt.prixUnitaire ? ` — <span style="color:#64748b;">${echapperHtml(alt.prixUnitaire)}</span>` : ''}</span>
-              <span style="font-weight:700; color:#38bdf8;">${alt.prix.toFixed(2)} $</span>
-            </div>
-          `).join('');
-
           return `
             <div class="item-block">
               <div class="item-main">
@@ -903,7 +885,6 @@ pain</textarea>
                 </div>
                 <div style="font-size:1rem; font-weight:700; color:#64748b;">—</div>
               </div>
-              ${altsHtml ? `<div class="alt-list">${altsHtml}</div>` : ''}
             </div>
           `;
         }
