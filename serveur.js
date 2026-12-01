@@ -32,7 +32,6 @@ const marquesConnues = new Set([
 
 function imageEstValide(url) {
   if (!url || typeof url !== 'string' || !url.startsWith('http')) return false;
-  // Bloque les icônes cœur/favoris/placeholder aspirés sur Metro et Super C
   if (/heart|favori|wishlist|placeholder|no-image|default|blank|icon|sprite|logo/i.test(url)) return false;
   return true;
 }
@@ -47,6 +46,7 @@ function normaliser(texte) {
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/\bcraft\b/g, 'kraft')
     .replace(/\bdiner\b/g, 'dinner')
+    .replace(/\bkd\b/g, 'kraft dinner')
     .replace(/\blean\b/g, 'maigre')
     .replace(/\b4\.54\s*kg\b/g, '10lb')
     .replace(/\b2\.27\s*kg\b/g, '5lb')
@@ -56,7 +56,8 @@ function normaliser(texte) {
     .replace(/\b1000\s*ml\b/g, '1l')
     .replace(/\b1000\s*g\b/g, '1kg')
     .replace(/(\d)\.0+\s*(l|kg)\b/g, '$1$2')
-    .replace(/(\d)\s*(%|l|ml|g|kg|un|lb|pk)\b/g, '$1$2')
+    .replace(/(\d)\s+%/g, '$1%')
+    .replace(/(\d)\s*(l|ml|g|kg|un|lb|pk)\b/g, '$1$2')
     .replace(/[^a-z0-9%.\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -124,9 +125,9 @@ function calculerPrixPoidsCharcuterie(offre, poidsGrammes) {
   const unit = (offre.prixUnitaire || '').toLowerCase().replace(',', '.');
   const m100g = unit.match(/(\d+(?:\.\d+)?)\s*\$\s*\/\s*100\s*g/);
   if (m100g) return parseFloat(((parseFloat(m100g[1]) * poidsGrammes) / 100).toFixed(2));
-  const mLb = unit.match(/(\d+(?:\.\d+)?)\s*\$\s*\/\s*lb/);
+  const mLb = unit.match(/(\d+(?:\.\d+)?)\s*\$\s*\/\s*1?\s*lb/);
   if (mLb) return parseFloat(((parseFloat(mLb[1]) * (poidsGrammes / 453.6))).toFixed(2));
-  const mKg = unit.match(/(\d+(?:\.\d+)?)\s*\$\s*\/\s*kg/);
+  const mKg = unit.match(/(\d+(?:\.\d+)?)\s*\$\s*\/\s*1?\s*kg/);
   if (mKg) return parseFloat(((parseFloat(mKg[1]) * (poidsGrammes / 1000))).toFixed(2));
   return null;
 }
@@ -188,6 +189,7 @@ function estCoherent(requete, titreProduit) {
     'sans produits laitiers', 'violife', 'daiya',
     'antisudorifique', 'deodorant', 'shampooing', 'savon',
     'chocolat', 'chocolats', 'cacao', 'bonbon', 'bonbons', 'kinder', 'cadbury', 'surprise', 'milk2go',
+    'guimauve', 'marshmallow',
     'yogourt', 'yogourts', 'yaourt', 'fromage', 'creme glacee', 'sorbet', 'pouding',
     'cereal', 'cereale', 'cereales', 'gruau', 'barre', 'barres',
     'saucisse', 'saucisses', 'feuillete', 'feuilletes', 'tourtiere', 'lasagne', 'pizza',
@@ -198,7 +200,8 @@ function estCoherent(requete, titreProduit) {
     'jus', 'boisson', 'nectar', 'smoothie', 'milkshake', 'cafe', 'the',
     'sauce', 'trempette', 'vinaigrette', 'bouillon', 'assaisonnement', 'epice', 'epices',
     'margarine', 'becel', 'nouille', 'nouilles', 'pates', 'accompagnement', 'knorr',
-    'riz', 'minute rice', 'focaccia'
+    'riz', 'minute rice', 'focaccia', 'taco', 'tacos', 'old el paso', 'tourbillons', 'fournee doree',
+    'bols gouters', 'bol gouter', '58g', 'gazeuse', 'plantain', 'sechees'
   ];
   for (const mot of interditsGlobaux) {
     if (mot === 'boisson' && racine === 'lait' && /\blait\b/.test(t)) continue;
@@ -223,7 +226,11 @@ function estCoherent(requete, titreProduit) {
   const matchDerive = t.match(new RegExp(`\\b${racine}s?\\s+(de|d)\\s+([a-z]+)`));
   if (matchDerive) {
     const qual = matchDerive[2];
-    const qualValides = ['vache', 'ferme', 'poule', 'poules', 'table', 'boulangerie', 'menage', 'fume', 'tranche', 'erable', 'ble', 'semoule', 'porc', 'mer', 'terre', 'serre', 'champs'];
+    const qualValides = [
+      'vache', 'ferme', 'poule', 'poules', 'table', 'boulangerie', 'menage',
+      'fume', 'tranche', 'erable', 'semoule', 'porc', 'mer', 'terre', 'serre',
+      'champs', 'cuisson', 'culture', 'baratte', 'laiterie', 'premiere'
+    ];
     if (!qualValides.includes(qual) && !q.includes(qual)) {
       return false;
     }
@@ -263,9 +270,16 @@ function estCoherent(requete, titreProduit) {
       'brocoli', 'poireau', 'legumes', 'volaille', 'poulet', 'boeuf', 'palourde',
       'raser', 'mains', 'corps', 'visage', 'solaire', 'hydratante',
       'liqueur', 'baileys', 'caramel', 'tartiner', 'noisette', 'pistache', 'vanille',
-      'fouettee', 'cool whip', 'sure', 'sur', 'aigre', 'sucree', 'epaisse', 'kremdensada', 'angel'
+      'fouettee', 'cool whip', 'sure', 'sur', 'aigre', 'sucree', 'epaisse', 'kremdensada', 'angel',
+      'ble', 'devon', 'coombe'
     ];
     if (!fauxCremes.some(f => q.includes(f)) && fauxCremes.some(f => new RegExp(`\\b${f}\\b`).test(t))) return false;
+
+    const pctReq = motsReq.find(m => /^\d+(?:\.\d+)?%$/.test(m));
+    if (pctReq) {
+      const pctsTitre = t.match(/\b\d+(?:\.\d+)?%/g) || [];
+      if (pctsTitre.length > 0 && !pctsTitre.includes(pctReq)) return false;
+    }
   }
 
   if (racine === 'beurre') {
@@ -326,10 +340,24 @@ function trierOffres(offres, requete) {
   const chercheBeurre = /\bbeurre\b/.test(q);
   const cherchePain = /\bpain\b/.test(q);
   const chercheYogourt = /\byogourt\b/.test(q) && !/\bboire\b/.test(q);
+  const chercheKD = /\bkraft\b/.test(q) || /\bdinner\b/.test(q);
+  const pctRecherche = q.match(/\b\d+(?:\.\d+)?%/)?.[0];
 
   return offres.sort((a, b) => {
     const na = normaliser(a.titre);
     const nb = normaliser(b.titre);
+
+    if (pctRecherche) {
+      const aBonPct = na.includes(pctRecherche);
+      const bBonPct = nb.includes(pctRecherche);
+      if (aBonPct !== bBonPct) return aBonPct ? -1 : 1;
+    }
+
+    if (chercheKD) {
+      const aClassique = /\b(200g|225g|175g|original|originale)\b/.test(na) && !/\b(deluxe|cuit au four|12x|12 x)\b/.test(na);
+      const bClassique = /\b(200g|225g|175g|original|originale)\b/.test(nb) && !/\b(deluxe|cuit au four|12x|12 x)\b/.test(nb);
+      if (aClassique !== bClassique) return aClassique ? -1 : 1;
+    }
 
     if (chercheBeurre) {
       const a454 = /\b(454g|450g|sale|non sale)\b/.test(na);
@@ -418,18 +446,31 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
   const speciauxMag = speciauxListe
     .filter(s => s.merchant_name.toLowerCase().includes(magasin.toLowerCase()))
     .map(s => {
-      const prixUnitaireNum = parseFloat(s.current_price);
+      let prixUnitaireNum = parseFloat(s.current_price);
+      let labelTitre = s.name.replace(/D[ÎI]NER KRAFT KD SUR LE POUCE/i, 'Dîner Kraft (Boîte 200 g / Sur le pouce)');
+      let labelUnit = '';
+
+      if (poidsCharcuterieGrammes && prixUnitaireNum < 4.25 && !/\b\d+\s*(g|kg|lb)\b/i.test(s.name)) {
+        const prixPourPoids = parseFloat(((prixUnitaireNum * poidsCharcuterieGrammes) / 100).toFixed(2));
+        labelUnit = `${prixUnitaireNum.toFixed(2)} $/100g (~${poidsCharcuterieGrammes} g / ${poidsCharcuterieGrammes === 227 ? '½ lb' : '1 lb'})`;
+        prixUnitaireNum = prixPourPoids;
+      }
+
       const prixFinal = parseFloat((prixUnitaireNum * quantite).toFixed(2));
-      const baseTitre = quantite > 1 ? `${quantite}× ${s.name}` : s.name;
+      const baseTitre = quantite > 1 ? `${quantite}× ${labelTitre}` : labelTitre;
+      if (quantite > 1) {
+        labelUnit = `${quantite} × ${prixUnitaireNum.toFixed(2)} $` + (labelUnit ? ` (${labelUnit})` : '');
+      }
       const imgRaw = s.clean_image_url || s.clipping_image_url || '';
       return {
         prix: prixFinal,
-        prixUnitaire: quantite > 1 ? `${quantite} × ${prixUnitaireNum.toFixed(2)} $` : '',
+        prixUnitaire: labelUnit,
         type: 'SPÉCIAL',
         titre: estRepli ? `${baseTitre} (Alternatif)` : baseTitre,
         magasin: s.merchant_name,
         image: imageEstValide(imgRaw) ? imgRaw : '',
-        valideJusqua: s.valid_to ? s.valid_to.split('T')[0] : ''
+        valideJusqua: s.valid_to ? s.valid_to.split('T')[0] : '',
+        estAlternatif: estRepli
       };
     });
 
@@ -441,11 +482,12 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
       let labelTitre = offre.nom;
       let labelUnit = offre.prixUnitaire || '';
 
-      if (poidsCharcuterieGrammes) {
+      const estPreemballe = /\b\d+\s*(g|kg)\b/i.test(offre.nom) && !/\/\s*1?\s*kg\b/i.test(offre.nom);
+      if (poidsCharcuterieGrammes && !estPreemballe) {
         const prixAuPoids = calculerPrixPoidsCharcuterie(offre, poidsCharcuterieGrammes);
         if (prixAuPoids && prixAuPoids > 0.50) {
           prixCalcule = prixAuPoids;
-          labelTitre = `${offre.nom} (~${poidsCharcuterieGrammes} g / ½ lb)`;
+          labelTitre = `${offre.nom} (~${poidsCharcuterieGrammes} g / ${poidsCharcuterieGrammes === 227 ? '½ lb' : '1 lb'})`;
         }
       }
 
@@ -465,36 +507,40 @@ function construireOffresMagasin(magasin, speciauxListe, catalogueListe, quantit
         titre: labelTitre,
         magasin: magasin,
         image: imageEstValide(offre.image) ? offre.image : '',
-        valideJusqua: ''
+        valideJusqua: '',
+        estAlternatif: estRepli
       };
     });
 
   return [...speciauxMag, ...reguliersMag];
 }
 
-// Partage les vraies photos de produits entre magasins quand l'un d'eux n'a pas d'image
 function completerImagesManquantes(optionsParMagasin) {
   const toutes = Object.values(optionsParMagasin).flat();
-  const imagesParCles = new Map();
-  let imageSecoursArticle = '';
+  const imagesParSignature = new Map();
+
+  const signatureProduit = (titre) => {
+    const norm = normaliser(titre.replace(/\(Alternatif\)/gi, ''));
+    const motsSignificatifs = norm.split(' ').filter(m =>
+      m.length >= 4 && !['sans', 'avec', 'pour', 'prepare', 'canada', 'quebec', 'sponsorise', 'nouveau'].includes(m)
+    );
+    const pct = norm.match(/\b\d+(?:\.\d+)?%/)?.[0] || '';
+    return motsSignificatifs.slice(0, 3).join('|') + '|' + pct;
+  };
 
   for (const opt of toutes) {
     if (!imageEstValide(opt.image)) continue;
-    if (!imageSecoursArticle) imageSecoursArticle = opt.image;
-    const mots = normaliser(opt.titre.replace(/\(Alternatif\)/gi, '')).split(' ').filter(m => m.length >= 3);
-    for (const m of mots) {
-      if (!imagesParCles.has(m)) imagesParCles.set(m, opt.image);
+    const sig = signatureProduit(opt.titre);
+    if (sig.length > 3 && !imagesParSignature.has(sig)) {
+      imagesParSignature.set(sig, opt.image);
     }
   }
 
   for (const opt of toutes) {
     if (imageEstValide(opt.image)) continue;
-    const mots = normaliser(opt.titre.replace(/\(Alternatif\)/gi, '')).split(' ').filter(m => m.length >= 3);
-    const match = mots.find(m => imagesParCles.has(m));
-    if (match) {
-      opt.image = imagesParCles.get(match);
-    } else if (imageSecoursArticle) {
-      opt.image = imageSecoursArticle;
+    const sig = signatureProduit(opt.titre);
+    if (imagesParSignature.has(sig)) {
+      opt.image = imagesParSignature.get(sig);
     }
   }
 }
@@ -526,45 +572,52 @@ async function analyserUnArticle(articleBrut, cp, exclureEnLigne, magasinsActifs
   let speciauxNiv2 = null;
 
   const optionsParMagasin = {};
+  const alternativesParMagasin = {};
   const indexChoixMagasin = {};
 
   for (const magasin of magasinsActifs) {
     indexChoixMagasin[magasin] = 0;
 
-    let offresMagasin = construireOffresMagasin(
-      magasin, speciauxExact, catalogueExact, quantite, poidsCharcuterieGrammes, false
-    );
+    const offresExactes = trierOffres(
+      construireOffresMagasin(magasin, speciauxExact, catalogueExact, quantite, poidsCharcuterieGrammes, false),
+      requeteRecherche
+    ).slice(0, 4);
 
-    if (offresMagasin.length === 0 && reqNiveau1 && reqNiveau1 !== normaliser(requeteRecherche)) {
-      if (catalogueNiv1 === null) {
-        catalogueNiv1 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau1);
-        speciauxNiv1 = await rechercherFlipp(cp, reqNiveau1, exclureEnLigne);
+    let alternatives = [];
+    if (offresExactes.length === 0) {
+      if (reqNiveau1 && reqNiveau1 !== normaliser(requeteRecherche)) {
+        if (catalogueNiv1 === null) {
+          catalogueNiv1 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau1);
+          speciauxNiv1 = await rechercherFlipp(cp, reqNiveau1, exclureEnLigne);
+        }
+        alternatives = construireOffresMagasin(
+          magasin, speciauxNiv1, catalogueNiv1, quantite, poidsCharcuterieGrammes, true
+        );
       }
-      offresMagasin = construireOffresMagasin(
-        magasin, speciauxNiv1, catalogueNiv1, quantite, poidsCharcuterieGrammes, true
-      );
+      if (alternatives.length === 0 && reqNiveau2 && reqNiveau2 !== reqNiveau1 && reqNiveau2.length >= 3) {
+        if (catalogueNiv2 === null) {
+          catalogueNiv2 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau2);
+          speciauxNiv2 = await rechercherFlipp(cp, reqNiveau2, exclureEnLigne);
+        }
+        alternatives = construireOffresMagasin(
+          magasin, speciauxNiv2, catalogueNiv2, quantite, poidsCharcuterieGrammes, true
+        );
+      }
     }
 
-    if (offresMagasin.length === 0 && reqNiveau2 && reqNiveau2 !== reqNiveau1 && reqNiveau2.length >= 3) {
-      if (catalogueNiv2 === null) {
-        catalogueNiv2 = chercherDansCatalogue(catalogueEnMemoire, reqNiveau2);
-        speciauxNiv2 = await rechercherFlipp(cp, reqNiveau2, exclureEnLigne);
-      }
-      offresMagasin = construireOffresMagasin(
-        magasin, speciauxNiv2, catalogueNiv2, quantite, poidsCharcuterieGrammes, true
-      );
-    }
-
-    optionsParMagasin[magasin] = trierOffres(offresMagasin, requeteRecherche).slice(0, 4);
+    optionsParMagasin[magasin] = offresExactes;
+    alternativesParMagasin[magasin] = trierOffres(alternatives, requeteRecherche).slice(0, 4);
   }
 
   completerImagesManquantes(optionsParMagasin);
+  completerImagesManquantes(alternativesParMagasin);
 
   const toutesLesOffres = trierOffres(Object.values(optionsParMagasin).flat(), requeteRecherche).slice(0, 6);
 
   return {
     article,
     optionsParMagasin,
+    alternativesParMagasin,
     optionsGlobales: toutesLesOffres,
     indexChoixMagasin,
     indexChoixGlobal: 0
