@@ -6,46 +6,102 @@
   <title>Match Price — Comparateur & Liste d'épicerie</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .container { max-width: 840px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 18px; }
-    header h1 { font-size: 2.2rem; margin: 0; color: #38bdf8; }
-    header p { color: #94a3b8; margin-top: 6px; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 16px; }
+    header h1 { font-size: 2.1rem; margin: 0; color: #38bdf8; }
+    header p { color: #94a3b8; margin-top: 4px; font-size: 0.95rem; }
 
-    /* BARRE DE NAVIGATION PRINCIPALE (2 ÉTAPES) */
-    .main-nav { display: flex; gap: 10px; margin-bottom: 18px; }
-    .nav-btn { flex: 1; padding: 14px; text-align: center; background: #1e293b; border: 2px solid #334155; border-radius: 12px; cursor: pointer; font-weight: 700; color: #94a3b8; font-size: 1rem; transition: 0.15s; }
+    /* NAVIGATION EN 3 VUES */
+    .main-nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .nav-btn { flex: 1; min-width: 170px; padding: 12px 10px; text-align: center; background: #1e293b; border: 2px solid #334155; border-radius: 12px; cursor: pointer; font-weight: 700; color: #94a3b8; font-size: 0.95rem; transition: 0.15s; }
     .nav-btn.active { background: #0f172a; border-color: #38bdf8; color: #38bdf8; }
-    .nav-btn .nav-badge { background: #10b981; color: #052e16; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; font-weight: 800; }
+    .nav-btn .nav-badge { background: #10b981; color: #052e16; font-size: 0.74rem; padding: 2px 7px; border-radius: 99px; margin-left: 5px; font-weight: 800; }
 
-    /* BANDEAU ESSAI GRATUIT 7 JOURS */
-    .trial-banner { background: #1e293b; border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 10px; padding: 10px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; flex-wrap: wrap; gap: 8px; }
+    /* BANDEAU ESSAI GRATUIT */
+    .trial-banner { background: #1e293b; border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 10px; padding: 9px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; flex-wrap: wrap; gap: 8px; }
     .trial-banner.expired { background: #450a0a; border-color: #ef4444; color: #fecaca; }
 
-    .card { background: #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; border: 1px solid #334155; }
-    .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-    input, textarea, select { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; padding: 12px; font-size: 1rem; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: #38bdf8; }
-    .cp-input { width: 155px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
-    .secteur-badge { font-size: 0.8rem; color: #34d399; margin-top: 5px; font-weight: 600; min-height: 18px; }
-    .secteur-badge.warn { color: #fbbf24; }
-    .proximite-select { padding: 8px 10px; font-size: 0.88rem; width: 100%; border-color: #38bdf8; color: #e0f2fe; cursor: pointer; }
-    textarea { width: 100%; height: 130px; resize: vertical; line-height: 1.5; }
-    .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 260px; padding-top: 4px; }
-    .checkbox-label { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.92rem; cursor: pointer; }
+    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 18px; border: 1px solid #334155; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, select { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; padding: 11px 12px; font-size: 1rem; }
+    input:focus, select:focus { outline: none; border-color: #38bdf8; }
 
-    /* LISTES ENREGISTRÉES */
-    .saved-lists-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
-    .btn-save-list { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .btn-save-list:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .saved-chip { background: #0f172a; border: 1px solid #10b981; color: #a7f3d0; border-radius: 99px; padding: 5px 10px 5px 12px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-    .saved-chip:hover { background: #064e3b; }
-    .saved-chip .del-x { color: #f87171; font-weight: 800; padding: 0 3px; border-radius: 50%; }
-    .saved-chip .del-x:hover { background: #7f1d1d; color: #fff; }
+    /* CODE POSTAL + BOUTON SECTEUR À CÔTÉ */
+    .cp-row { display: flex; gap: 8px; align-items: center; }
+    .cp-input { width: 130px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+    .btn-secteur { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+    .btn-secteur:hover { background: #0369a1; }
+    .secteur-panel { margin-top: 8px; background: #0f172a; border: 1px solid #38bdf8; border-radius: 8px; padding: 8px 12px; font-size: 0.84rem; color: #e0f2fe; }
+    .secteur-panel strong { color: #34d399; }
 
-    .suggestions-box { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px; }
-    .chip { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 99px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; transition: 0.15s; }
-    .chip:hover { background: #38bdf8; color: #0f172a; font-weight: 600; }
+    .proximite-select { padding: 9px 10px; font-size: 0.88rem; width: 100%; border-color: #38bdf8; color: #e0f2fe; cursor: pointer; }
+    .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 260px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.9rem; cursor: pointer; }
+
+    /* VRAIE LISTE D'ÉPICERIE LIGNE PAR LIGNE + AUTOCOMPLÉTION EN TEXTE GRIS */
+    .notepad-box { background: #0f172a; border: 1px solid #475569; border-radius: 12px; padding: 8px 14px 12px 14px; margin-top: 6px; }
+    .notepad-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px dashed #334155; font-size: 0.82rem; color: #94a3b8; gap: 8px; flex-wrap: wrap; }
+    .notepad-line { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1e293b; padding: 2px 0; transition: background 0.12s; }
+    .notepad-line:focus-within { border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.04); }
+    .line-num { color: #64748b; font-size: 0.82rem; font-weight: 700; width: 22px; text-align: right; user-select: none; flex-shrink: 0; }
+
+    .line-input-wrap { position: relative; flex: 1; display: flex; align-items: center; min-width: 0; }
+    .line-ghost {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 9px 4px;
+      font-size: 1rem;
+      font-family: inherit;
+      letter-spacing: normal;
+      pointer-events: none;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .ghost-typed { color: transparent; }
+    .ghost-rest { color: #64748b; }
+
+    .line-input {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: #f8fafc;
+      font-size: 1rem;
+      font-family: inherit;
+      letter-spacing: normal;
+      padding: 9px 4px;
+      width: 100%;
+    }
+    .line-input:focus { outline: none; }
+    .line-input::placeholder { color: #475569; font-style: italic; }
+
+    .btn-accept-ghost {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-accept-ghost:hover { background: #38bdf8; color: #0f172a; }
+
+    .btn-del-line { background: transparent; border: none; color: #64748b; font-size: 1.15rem; font-weight: 700; cursor: pointer; padding: 4px 8px; border-radius: 6px; flex-shrink: 0; }
+    .btn-del-line:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+    .notepad-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+    .btn-add-line { background: #1e293b; border: 1px dashed #38bdf8; color: #38bdf8; border-radius: 8px; padding: 7px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .btn-add-line:hover { background: #38bdf8; color: #0f172a; }
+    .btn-clear-lines { background: transparent; border: 1px solid #475569; color: #94a3b8; border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; cursor: pointer; }
+    .btn-clear-lines:hover { color: #f87171; border-color: #f87171; }
 
     button.primary { background: #10b981; color: #052e16; font-weight: 800; border: none; border-radius: 10px; padding: 15px 24px; font-size: 1.05rem; cursor: pointer; width: 100%; transition: 0.15s; }
     button.primary:hover { background: #34d399; }
@@ -63,7 +119,7 @@
     .winner-box { background: linear-gradient(135deg, #065f46, #047857); padding: 18px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .winner-box h2 { margin: 0; font-size: 1.3rem; }
     .winner-price { font-size: 1.9rem; font-weight: 800; color: #a7f3d0; white-space: nowrap; }
-    .store-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 8px; margin-bottom: 6px; background: #0f172a; border: 1px solid #334155; cursor: pointer; gap: 8px; }
+    .store-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 8px; margin-bottom: 6px; background: #0f172a; border: 1px solid #334155; cursor: pointer; gap: 8px; flex-wrap: wrap; }
     .store-row:hover { border-color: #38bdf8; }
     .store-row.selected { border-color: #10b981; background: #064e3b44; }
     .detail-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 16px; }
@@ -97,12 +153,18 @@
     .btn-back-compare { background: transparent; border: 1px solid #94a3b8; color: #e2e8f0; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .btn-back-compare:hover { border-color: #38bdf8; color: #38bdf8; }
 
-    /* ÉCRAN FIN D'ESSAI 7 JOURS */
+    /* PAGE 3 : MES LISTES ENREGISTRÉES */
+    .saved-list-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .saved-list-card h4 { margin: 0 0 6px 0; color: #38bdf8; font-size: 1.05rem; }
+    .saved-list-preview { font-size: 0.84rem; color: #94a3b8; }
+    .saved-list-btns { display: flex; gap: 8px; }
+
+    /* ÉCRAN FIN D'ESSAI */
     .paywall-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #38bdf8; border-radius: 16px; padding: 28px; text-align: center; margin-bottom: 20px; }
     .paywall-card h2 { color: #38bdf8; margin-top: 0; }
-    .paywall-price { font-size: 2.2rem; font-weight: 900; color: #10b981; margin: 12px 0; }
+    .paywall-price { font-size: 2.3rem; font-weight: 900; color: #10b981; margin: 12px 0 4px 0; }
 
-    /* MODALE PLEIN ÉCRAN */
+    /* MODALE PREUVE */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-card { background: #ffffff; color: #0f172a; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
     .modal-store { background: #0f172a; color: #38bdf8; display: inline-block; padding: 6px 16px; border-radius: 99px; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
@@ -121,7 +183,7 @@
   <div class="container">
     <header>
       <h1>🛒 Match Price</h1>
-      <p>1. Choisis tes meilleurs prix • 2. Coche ta liste en magasin</p>
+      <p>1. Prépare ta liste • 2. Compare tes prix • 3. Coche en magasin</p>
     </header>
 
     <!-- BANDEAU ESSAI GRATUIT 7 JOURS -->
@@ -129,44 +191,52 @@
       <span id="texteEssai">🎁 <strong>Premier calcul gratuit !</strong> Ton essai complet de 7 jours démarrera automatiquement après ton premier budget.</span>
     </div>
 
-    <!-- ÉCRAN FIN D'ESSAI (APPARAÎT APRÈS 7 JOURS) -->
+    <!-- ÉCRAN FIN D'ESSAI -->
     <div id="ecranFinEssai" class="paywall-card hidden">
       <h2>⏳ Ton essai gratuit de 7 jours est terminé</h2>
       <p style="color:#cbd5e1; max-width:520px; margin:0 auto;">Tu as testé Match Price sur ton épicerie de la semaine. Continue d'économiser à chaque visite sans fouiller dans les circulaires.</p>
-      <div class="paywall-price">4,99 $ <span style="font-size:1rem; color:#94a3b8; font-weight:500;">/ mois</span></div>
-      <p style="font-size:0.88rem; color:#94a3b8; margin-bottom:18px;">Rentabilisé dès ton premier panier d'épicerie • Annulable en 1 clic</p>
-      <button class="primary" style="max-width:340px;" onclick="alert('Module de paiement Stripe à brancher ici lors du lancement public !')">🚀 Débloquer l'accès illimité</button>
+      <div class="paywall-price">2,99 $ <span style="font-size:1rem; color:#94a3b8; font-weight:500;">/ mois</span></div>
+      <div style="font-size:0.84rem; color:#38bdf8; font-weight:700; margin-bottom:10px;">Forfait Essentiel Épicerie (Tarif fondateur)</div>
+      <p style="font-size:0.86rem; color:#94a3b8; margin-bottom:18px;">Rentabilisé dès ton premier panier d'épicerie • Annulable en 1 clic<br><span style="font-size:0.78rem; color:#64748b;">(Bientôt disponible en option : Quincaillerie, Réno & Électronique)</span></p>
+      <button class="primary" style="max-width:340px;" onclick="alert('Module de paiement Stripe (2,99 $/mois) à brancher ici lors du lancement public !')">🚀 Débloquer l'accès illimité</button>
     </div>
 
     <!-- APPLICATION PRINCIPALE -->
     <div id="appPrincipale">
-      <!-- NAVIGATION EN 2 VUES : MATCH PRICE vs MA LISTE -->
+      <!-- NAVIGATION EN 3 ONGLETS -->
       <div class="main-nav">
         <div class="nav-btn active" id="navComparateur" onclick="allerVersPage('comparateur')">
-          🔍 1. Match Price (Comparateur)
+          🔍 1. Comparateur
         </div>
         <div class="nav-btn" id="navListeCourse" onclick="allerVersPage('liste')">
-          ✅ 2. Ma Liste d'épicerie <span id="badgeNbListe" class="nav-badge hidden">0</span>
+          ✅ 2. En magasin <span id="badgeNbListe" class="nav-badge hidden">0</span>
+        </div>
+        <div class="nav-btn" id="navMesListes" onclick="allerVersPage('meslistes')">
+          💾 3. Mes listes <span id="badgeNbSaved" class="nav-badge hidden">0</span>
         </div>
       </div>
 
       <!-- ==========================================
-           PAGE 1 : COMPARATEUR & AJUSTEMENT DES CHOIX
+           PAGE 1 : COMPARATEUR & VRAIE LISTE LIGNÉE
            ========================================== -->
       <div id="pageComparateur">
         <div class="card">
           <div class="row" style="align-items: flex-start;">
-            <div>
-              <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:4px;">Code postal</label>
-              <input type="text" id="codePostal" class="cp-input" maxlength="7" placeholder="Ex: J8B 2C2" oninput="gererSaisieCodePostal(this)">
-              <div id="infoSecteurCP" class="secteur-badge">📍 Sainte-Adèle</div>
+            <div style="flex: 1; min-width: 260px;">
+              <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Code postal</label>
+              <div class="cp-row">
+                <input type="text" id="codePostal" class="cp-input" maxlength="7" placeholder="J8B 2C2" oninput="formaterCodePostal(this)">
+                <button type="button" class="btn-secteur" onclick="verifierSecteurAuClic()">📍 Voir mon secteur</button>
+              </div>
+              <div id="panneauSecteur" class="secteur-panel hidden"></div>
             </div>
+
             <div class="checkbox-group">
-              <label style="display:block; font-size:0.82rem; color:#94a3b8; margin-bottom:-2px;">Rayon de déplacement</label>
+              <label style="display:block; font-size:0.82rem; color:#94a3b8; margin-bottom:-2px;">Distance des magasins</label>
               <select id="filtreProximite" class="proximite-select" onchange="onChangementProximite()">
-                <option value="ville">📍 Ma ville seulement (IGA, Metro, Maxi)</option>
-                <option value="secteur">🚗 Secteur élargi ~10 min (+ Super C, Provigo)</option>
-                <option value="tous">🌎 Tous les magasins (+ Walmart, Costco)</option>
+                <option value="ville">📍 Très proche — Ma ville seulement</option>
+                <option value="secteur">🚗 Secteur voisin (~10 min)</option>
+                <option value="tous">🌎 Tous les magasins (élargi)</option>
               </select>
               <label class="checkbox-label" style="margin-top:4px;">
                 <input type="checkbox" id="inclureCostco" onchange="onChangementProximite()">
@@ -179,20 +249,26 @@
             </div>
           </div>
 
-          <!-- BARRE DES LISTES ENREGISTRÉES -->
-          <div class="saved-lists-bar">
-            <button type="button" class="btn-save-list" onclick="enregistrerListeCourante()">💾 Enregistrer cette liste</button>
-            <div id="conteneurListesSauvegardees" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
+          <!-- VRAIE LISTE D'ÉPICERIE LIGNE PAR LIGNE -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; flex-wrap:wrap; gap:6px;">
+            <label style="font-size:0.9rem; font-weight:700; color:#e2e8f0;">📝 Ma liste d'épicerie</label>
+            <span style="font-size:0.78rem; color:#94a3b8;"><strong>Tab</strong> ou <strong>→</strong> pour compléter • <strong>Entrée</strong> pour la ligne suivante</span>
           </div>
 
-          <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Ta liste d'épicerie (1 article par ligne)</label>
-          <textarea id="listeInput" oninput="detecterSuggestions()" onkeyup="detecterSuggestions()" onclick="detecterSuggestions()">bacon
-lait 2% 2l
-oeufs 12
-beurre
-pain</textarea>
-
-          <div id="zoneSuggestions" class="suggestions-box"></div>
+          <div class="notepad-box">
+            <div class="notepad-header">
+              <span># • Commence à écrire (ex: lait, oeufs, fromage, poulet...)</span>
+              <span id="compteurLignes">0 article</span>
+            </div>
+            <div id="conteneurLignesEpicerie"></div>
+            <div class="notepad-actions">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-add-line" onclick="ajouterLigneEpicerie('', true)">+ Ajouter une ligne</button>
+                <button type="button" class="btn-add-line" style="border-color:#10b981; color:#34d399;" onclick="chargerListeTest20Articles()">🧪 Charger la liste test (20 articles)</button>
+              </div>
+              <button type="button" class="btn-clear-lines" onclick="viderToutesLesLignes()">🗑️ Effacer la liste</button>
+            </div>
+          </div>
 
           <button class="primary" id="btnCalculer" style="margin-top: 16px;" onclick="lancerCalcul()">🔍 Comparer les prix maintenant</button>
         </div>
@@ -207,9 +283,9 @@ pain</textarea>
           <div id="vueMode1">
             <div class="winner-box">
               <div>
-                <div style="font-size:0.82rem; color:#a7f3d0; font-weight:700;">MAGASIN LE MOINS CHER DANS TON RAYON</div>
+                <div style="font-size:0.82rem; color:#a7f3d0; font-weight:700;">MAGASIN LE MOINS CHER PRÈS DE CHEZ TOI</div>
                 <h2 id="m1GagnantNom">—</h2>
-                <div id="m1Economie" style="font-size:0.9rem; color:#d1fae5; margin-top:4px;">—</div>
+                <div id="m1Economie" style="font-size:0.92rem; color:#d1fae5; margin-top:4px; font-weight:600;">—</div>
               </div>
               <div class="winner-price" id="m1GagnantPrix">0.00 $</div>
             </div>
@@ -233,8 +309,8 @@ pain</textarea>
             <div class="winner-box" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8);">
               <div>
                 <div style="font-size:0.82rem; color:#bfdbfe; font-weight:700;">PANIER OPTIMISÉ (PRIX LE PLUS BAS PAR ARTICLE)</div>
-                <h2>Meilleur prix dans ton rayon</h2>
-                <div id="m2Economie" style="font-size:0.9rem; color:#dbeafe; margin-top:4px;">—</div>
+                <h2>Meilleur prix près de chez toi</h2>
+                <div id="m2Economie" style="font-size:0.92rem; color:#dbeafe; margin-top:4px; font-weight:600;">—</div>
               </div>
               <div class="winner-price" style="color:#bfdbfe;" id="m2TotalPrix">0.00 $</div>
             </div>
@@ -243,20 +319,20 @@ pain</textarea>
 
             <div class="action-bar-validate">
               <button type="button" class="btn-recalc" onclick="recalculerVisuellement(this)">🔄 Recalculer le total</button>
-              <button type="button" class="btn-validate-list" onclick="validerEtAllerEnMagasin('mode2')">✅ Accepter et ouvrir ma liste d'épicerie →</button>
+              <button type="button" class="btn-validate-list" id="btnValiderMode2" onclick="validerEtAllerEnMagasin('mode2')">✅ Accepter et ouvrir ma liste d'épicerie →</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- ==========================================
-           PAGE 2 : MA LISTE D'ÉPICERIE (EN MAGASIN)
+           PAGE 2 : MA LISTE EN MAGASIN (À COCHER)
            ========================================== -->
       <div id="pageListe" class="hidden">
         <div id="listeVideNotice" class="card" style="text-align:center; padding:36px 20px;">
           <div style="font-size:2.5rem; margin-bottom:10px;">📝</div>
-          <h3 style="margin:0 0 8px 0;">Ta liste d'épicerie n'est pas encore prête</h3>
-          <p style="color:#94a3b8; margin-bottom:18px;">Compare d'abord tes prix dans l'onglet <strong>Match Price</strong>, ajuste tes articles et clique sur <em>« Accepter et ouvrir ma liste d'épicerie »</em>.</p>
+          <h3 style="margin:0 0 8px 0;">Ta liste d'épicerie en magasin n'est pas encore prête</h3>
+          <p style="color:#94a3b8; margin-bottom:18px;">Compare d'abord tes prix dans <strong>Comparateur</strong>, ajuste tes articles et clique sur <em>« Accepter et ouvrir ma liste d'épicerie »</em>.</p>
           <button type="button" class="primary" style="max-width:280px;" onclick="allerVersPage('comparateur')">← Aller au comparateur</button>
         </div>
 
@@ -288,6 +364,23 @@ pain</textarea>
           <div id="articlesListeCourse"></div>
         </div>
       </div>
+
+      <!-- ==========================================
+           PAGE 3 : MES LISTES ENREGISTRÉES
+           ========================================== -->
+      <div id="pageMesListes" class="hidden">
+        <div class="card">
+          <h2 style="margin:0 0 6px 0; color:#38bdf8;">💾 Mes listes d'épicerie enregistrées</h2>
+          <p style="color:#94a3b8; font-size:0.9rem; margin-top:0; margin-bottom:16px;">Sauvegarde ta liste actuelle pour la réutiliser chaque semaine en un clic.</p>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid #334155;">
+            <input type="text" id="nomNouvelleListe" placeholder="Nom de la liste (ex: Épicerie semaine, BBQ...)" style="flex:1; min-width:220px;">
+            <button type="button" class="primary" style="width:auto; padding:12px 20px;" onclick="enregistrerListeDepuisPage()">💾 Sauvegarder ma liste actuelle</button>
+          </div>
+
+          <div id="conteneurListesSauvegardees"></div>
+        </div>
+      </div>
     </div>
 
     <div class="dev-footer">
@@ -312,24 +405,84 @@ pain</textarea>
     let magasinSelectionne = null;
     let listeValidee = null;
     let preuvesCache = [];
-    let timerSuggestions = null;
+
     let configSecteurActuel = {
+      nomVille: 'Sainte-Adèle',
       ville: ['IGA', 'Metro', 'Maxi'],
       secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
     };
 
     const SEPT_JOURS_MS = 7 * 24 * 60 * 60 * 1000;
 
+    // Dictionnaire propre de vrais noms d'épicerie au Québec (trié par priorité d'usage)
+    const DICTIONNAIRE_EPICERIE_QC = [
+      'lait 2% 2l', 'lait 1% 2l', 'lait 3.25% 2l', 'lait 2% 4l', 'lait au chocolat', 'lait d amande', 'lait d avoine',
+      'oeufs 12', 'oeufs 18', 'oeufs 30',
+      'beurre', 'beurre demi-sel', 'beurre d arachide', 'margarine',
+      'pain tranche', 'pain blanc', 'pain ble entier', 'pain hamburger', 'pain hot dog', 'bagels', 'tortillas',
+      'bacon', 'jambon', 'saucisses', 'pepperoni',
+      'poitrines de poulet', 'cuisses de poulet', 'poulet entier',
+      'boeuf hache maigre', 'boeuf hache mi-maigre', 'boeuf hache extra maigre', 'steak', 'porc hache', 'cotes levees', 'saumon',
+      'fromage cheddar 400g', 'fromage mozzarella 400g', 'fromage rape', 'fromage a la creme', 'fromage feta', 'fromage parmesan', 'fromage cottage',
+      'creme 35%', 'creme 15%', 'creme 10%', 'creme sure', 'yogourt grec', 'yogourt',
+      'bananes', 'pommes', 'oranges', 'fraises', 'bleuets', 'framboises', 'raisins', 'citrons', 'limes', 'avocats',
+      'brocoli', 'carottes', 'celeri', 'concombre', 'laitue', 'epinards', 'tomates', 'oignons', 'ail', 'poivrons', 'champignons', 'pommes de terre', 'patates douces',
+      'huile d olive', 'huile de canola', 'huile vegetale', 'vinaigre balsamique',
+      'pates spaghetti', 'pates penne', 'pates macaroni', 'kraft dinner', 'riz jasmin', 'riz basmati', 'riz blanc',
+      'sauce tomate', 'sauce spaghetti', 'sauce soya', 'ketchup', 'moutarde', 'mayonnaise', 'relish', 'sauce piquante', 'salsa',
+      'cafe moulu', 'cafe en grains', 'the', 'jus d orange', 'jus de pomme', 'eau petillante', 'boisson gazeuse',
+      'farine', 'sucre blanc', 'cassonade', 'sirop d erable', 'miel', 'avoine', 'cereales', 'barres tendres',
+      'paprika fume', 'paprika', 'sel', 'poivre', 'poudre d ail', 'origan', 'cumin', 'cannelle', 'capres', 'olives', 'cornichons',
+      'bouillon de poulet', 'bouillon de boeuf', 'soupe', 'thon en conserve', 'haricots noirs', 'pois chiches', 'mais en conserve',
+      'papier de toilette', 'essuie-tout', 'savon a vaisselle', 'detergent a lessive', 'sacs a ordures'
+    ];
+
+    const LISTE_TEST_20_ARTICLES = [
+      'lait 2% 2l', 'oeufs 12', 'beurre', 'pain tranche', 'bacon',
+      'poitrines de poulet', 'boeuf hache maigre', 'fromage cheddar 400g', 'creme 35%', 'bananes',
+      'pommes', 'brocoli', 'pommes de terre', 'huile d olive', 'pates spaghetti',
+      'sauce tomate', 'cafe moulu', 'paprika fume', 'sirop d erable', 'capres'
+    ];
+
+    function normaliserSimple(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // Trouve la meilleure complétion en texte gris pour ce que l'utilisateur tape
+    function trouverCompletionInline(valeurBrute) {
+      if (!valeurBrute || valeurBrute.trim().length < 2) return '';
+
+      // Gérer un éventuel préfixe de quantité (ex: "2 lai" -> "2 lait 2% 2l")
+      const matchQte = valeurBrute.match(/^(\d+\s*(?:x\b)?\s+)(.*)$/i);
+      const prefixeQte = matchQte ? matchQte[1] : '';
+      const texteTape = matchQte ? matchQte[2] : valeurBrute;
+
+      if (texteTape.length < 2) return '';
+
+      const tapeNorm = normaliserSimple(texteTape);
+      const match = DICTIONNAIRE_EPICERIE_QC.find(item => {
+        const itemNorm = normaliserSimple(item);
+        return itemNorm.startsWith(tapeNorm) && itemNorm.length > tapeNorm.length;
+      });
+
+      if (!match) return '';
+      // Conserver exactement la casse tapée par l'utilisateur au début + la suite du dictionnaire
+      return prefixeQte + texteTape + match.slice(texteTape.length);
+    }
+
     // ==========================================
-    // 0. GESTION DU CODE POSTAL & MAGASINS LOCAUX
+    // 0. CODE POSTAL & SECTEUR TRÈS PROCHE
     // ==========================================
     function detecterSecteurQuebec(cp) {
       const propre = (cp || '').replace(/\s+/g, '').toUpperCase();
       if (propre.length < 3) {
         return {
           valide: false,
-          texte: '⚠️ Entre ton code postal (ex: J8B 2C2)',
           nomVille: 'Ma ville',
+          details: 'Entre un code postal valide (ex: J8B 2C2, J0R 1T0, J8C 2B4).',
           ville: ['IGA', 'Metro', 'Maxi'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
         };
@@ -341,17 +494,26 @@ pain</textarea>
       if (fsa === 'J8B') {
         return {
           valide: true,
-          texte: '📍 Sainte-Adèle',
           nomVille: 'Sainte-Adèle',
+          details: 'Magasins sur place : IGA, Metro, Maxi (Super C et Provigo à ~10 min).',
           ville: ['IGA', 'Metro', 'Maxi'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo']
+        };
+      }
+      if (fsa === 'J0R') {
+        return {
+          valide: true,
+          nomVille: 'Prévost / Saint-Sauveur / Piedmont',
+          details: 'Magasins sur place : IGA, Metro, Super C, Provigo (Maxi à ~10 min).',
+          ville: ['IGA', 'Metro', 'Super C', 'Provigo'],
+          secteur: ['IGA', 'Metro', 'Super C', 'Provigo', 'Maxi']
         };
       }
       if (fsa === 'J8C' || fsa === 'J8L') {
         return {
           valide: true,
-          texte: '📍 Sainte-Agathe-des-Monts',
           nomVille: 'Sainte-Agathe-des-Monts',
+          details: 'Magasins sur place : IGA, Metro, Maxi, Super C, Walmart.',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart', 'Provigo']
         };
@@ -359,35 +521,26 @@ pain</textarea>
       if (fsa === 'J8E') {
         return {
           valide: true,
-          texte: '📍 Mont-Tremblant',
           nomVille: 'Mont-Tremblant',
+          details: 'Magasins sur place : IGA, Metro, Maxi (Sainte-Agathe à 15-20 min).',
           ville: ['IGA', 'Metro', 'Maxi'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart']
-        };
-      }
-      if (fsa === 'J0R') {
-        return {
-          valide: true,
-          texte: '📍 Saint-Sauveur / Piedmont',
-          nomVille: 'Saint-Sauveur',
-          ville: ['IGA', 'Metro', 'Super C', 'Provigo'],
-          secteur: ['IGA', 'Metro', 'Super C', 'Provigo', 'Maxi']
         };
       }
       if (fsa === 'J0T') {
         return {
           valide: true,
-          texte: '📍 Secteur J0T (Hautes-Laurentides)',
-          nomVille: 'Secteur J0T',
+          nomVille: 'Hautes-Laurentides (J0T)',
+          details: 'Magasins locaux : IGA, Metro, Maxi, Super C.',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Walmart']
         };
       }
-      if (fsa === 'J7Y' || fsa === 'J7Z') {
+      if (fsa === 'J7Y' || fsa === 'J7Z' || fsa === 'J5L') {
         return {
           valide: true,
-          texte: '📍 Saint-Jérôme',
           nomVille: 'Saint-Jérôme',
+          details: 'Magasins sur place : IGA, Metro, Maxi, Super C, Provigo, Walmart, Costco.',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
         };
@@ -395,8 +548,8 @@ pain</textarea>
       if (/^J7[A-X]|^J6[W-Z]/.test(fsa)) {
         return {
           valide: true,
-          texte: '📍 Rive-Nord (' + fsa + ')',
-          nomVille: 'Rive-Nord',
+          nomVille: 'Rive-Nord (' + fsa + ')',
+          details: 'Toutes les grandes bannières accessibles dans ton secteur.',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
         };
@@ -404,45 +557,54 @@ pain</textarea>
       if (/^H7/.test(fsa) || lettre === 'H' || /^J4|^J3/.test(fsa) || lettre === 'G') {
         return {
           valide: true,
-          texte: '📍 Secteur ' + fsa,
-          nomVille: fsa,
+          nomVille: 'Secteur ' + fsa,
+          details: 'Magasins locaux disponibles autour de ' + fsa + '.',
           ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco'],
           secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
         };
       }
       return {
         valide: true,
-        texte: '📍 Secteur ' + fsa,
-        nomVille: fsa,
+        nomVille: 'Secteur ' + fsa,
+        details: 'Magasins principaux détectés autour de ' + fsa + '.',
         ville: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo'],
         secteur: ['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']
       };
     }
 
-    function mettreAJourLabelsProximite(info) {
+    function mettreAJourConfigSilencieusement() {
+      const cp = document.getElementById('codePostal').value;
+      const info = detecterSecteurQuebec(cp);
       configSecteurActuel = info;
       const sel = document.getElementById('filtreProximite');
-      if (!sel) return;
-      sel.options[0].text = `📍 ${info.nomVille} seulement (${info.ville.join(', ')})`;
-      sel.options[1].text = `🚗 Secteur élargi ~10 min (${info.secteur.join(', ')})`;
-      sel.options[2].text = `🌎 Tous les magasins (incluant Walmart / Costco)`;
+      if (sel) {
+        sel.options[0].text = `📍 Très proche — ${info.nomVille} (${info.ville.join(', ')})`;
+        sel.options[1].text = `🚗 Secteur élargi ~10 min (${info.secteur.join(', ')})`;
+        sel.options[2].text = `🌎 Tous les magasins (incluant Walmart / Costco)`;
+      }
+      return info;
     }
 
-    function gererSaisieCodePostal(inputEl) {
+    function formaterCodePostal(inputEl) {
       let brut = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-      if (brut.length > 3) {
-        inputEl.value = brut.slice(0, 3) + ' ' + brut.slice(3);
-      } else {
-        inputEl.value = brut;
-      }
-
-      const info = detecterSecteurQuebec(inputEl.value);
-      const badge = document.getElementById('infoSecteurCP');
-      badge.innerText = info.texte;
-      badge.classList.toggle('warn', !info.valide);
-      mettreAJourLabelsProximite(info);
-
+      inputEl.value = brut.length > 3 ? brut.slice(0, 3) + ' ' + brut.slice(3) : brut;
+      mettreAJourConfigSilencieusement();
       sauvegarderPreferences();
+    }
+
+    function verifierSecteurAuClic() {
+      const info = mettreAJourConfigSilencieusement();
+      const panneau = document.getElementById('panneauSecteur');
+      panneau.classList.remove('hidden');
+      if (!info.valide) {
+        panneau.innerHTML = `⚠️ ${echapperHtml(info.details)}`;
+        return;
+      }
+      panneau.innerHTML = `📍 Secteur détecté : <strong>${echapperHtml(info.nomVille)}</strong><br><span style="color:#94a3b8; font-size:0.8rem;">${echapperHtml(info.details)}</span>`;
+      if (donneesActuelles) {
+        magasinSelectionne = null;
+        afficherTout();
+      }
     }
 
     function onChangementProximite() {
@@ -485,37 +647,199 @@ pain</textarea>
         const prefs = JSON.parse(localStorage.getItem('matchprice_prefs') || '{}');
         const cpEl = document.getElementById('codePostal');
         cpEl.value = prefs.codePostal || 'J8B 2C2';
-        if (prefs.filtreProximite) {
-          document.getElementById('filtreProximite').value = prefs.filtreProximite;
-        }
+        document.getElementById('filtreProximite').value = prefs.filtreProximite || 'ville';
         if (typeof prefs.inclureCostco === 'boolean') {
           document.getElementById('inclureCostco').checked = prefs.inclureCostco;
         }
         if (typeof prefs.exclureEnLigne === 'boolean') {
           document.getElementById('exclureEnLigne').checked = prefs.exclureEnLigne;
         }
-        gererSaisieCodePostal(cpEl);
+        mettreAJourConfigSilencieusement();
       } catch {
-        const cpEl = document.getElementById('codePostal');
-        cpEl.value = 'J8B 2C2';
-        gererSaisieCodePostal(cpEl);
+        document.getElementById('codePostal').value = 'J8B 2C2';
+        document.getElementById('filtreProximite').value = 'ville';
+        mettreAJourConfigSilencieusement();
       }
     }
 
     // ==========================================
-    // 1. NAVIGATION ENTRE LES 2 VUES
+    // 1. VRAIE LISTE LIGNE PAR LIGNE + GHOST TEXT
+    // ==========================================
+    function obtenirArticlesDepuisLignes() {
+      const inputs = document.querySelectorAll('#conteneurLignesEpicerie .line-input');
+      return Array.from(inputs)
+        .map(inp => inp.value.trim())
+        .filter(Boolean);
+    }
+
+    function sauvegarderBrouillonLignes() {
+      const valeurs = Array.from(document.querySelectorAll('#conteneurLignesEpicerie .line-input')).map(i => i.value);
+      localStorage.setItem('matchprice_draft_lines', JSON.stringify(valeurs));
+      const nb = valeurs.filter(v => v.trim() !== '').length;
+      document.getElementById('compteurLignes').innerText = `${nb} article${nb > 1 ? 's' : ''}`;
+    }
+
+    function renumeroterLignes() {
+      const lignes = document.querySelectorAll('#conteneurLignesEpicerie .notepad-line');
+      lignes.forEach((ligne, idx) => {
+        const numEl = ligne.querySelector('.line-num');
+        if (numEl) numEl.innerText = `${idx + 1}.`;
+      });
+      sauvegarderBrouillonLignes();
+    }
+
+    function ajouterLigneEpicerie(valeur = '', avecFocus = false, apresElement = null) {
+      const conteneur = document.getElementById('conteneurLignesEpicerie');
+      const div = document.createElement('div');
+      div.className = 'notepad-line';
+      div.innerHTML = `
+        <span class="line-num">1.</span>
+        <div class="line-input-wrap">
+          <div class="line-ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+          <input type="text" class="line-input" autocomplete="off" spellcheck="false" placeholder="Écris un produit..." value="${echapperAttribut(valeur)}">
+        </div>
+        <button type="button" class="btn-accept-ghost hidden" title="Compléter (Tab ou →)">⇥</button>
+        <button type="button" class="btn-del-line" title="Supprimer cette ligne">×</button>
+      `;
+
+      const input = div.querySelector('.line-input');
+      const ghostTyped = div.querySelector('.ghost-typed');
+      const ghostRest = div.querySelector('.ghost-rest');
+      const btnAccept = div.querySelector('.btn-accept-ghost');
+      const btnDel = div.querySelector('.btn-del-line');
+
+      let suggestionCourante = '';
+
+      function majGhost() {
+        const val = input.value;
+        const estFocus = document.activeElement === input;
+        suggestionCourante = estFocus ? trouverCompletionInline(val) : '';
+
+        if (suggestionCourante && suggestionCourante.length > val.length) {
+          ghostTyped.textContent = val;
+          ghostRest.textContent = suggestionCourante.slice(val.length);
+          btnAccept.classList.remove('hidden');
+        } else {
+          ghostTyped.textContent = '';
+          ghostRest.textContent = '';
+          btnAccept.classList.add('hidden');
+        }
+      }
+
+      function accepterSuggestion() {
+        if (!suggestionCourante) return false;
+        input.value = suggestionCourante;
+        suggestionCourante = '';
+        majGhost();
+        sauvegarderBrouillonLignes();
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        return true;
+      }
+
+      input.addEventListener('focus', majGhost);
+      input.addEventListener('blur', () => {
+        setTimeout(() => {
+          ghostTyped.textContent = '';
+          ghostRest.textContent = '';
+          btnAccept.classList.add('hidden');
+        }, 120);
+      });
+
+      input.addEventListener('input', () => {
+        sauvegarderBrouillonLignes();
+        majGhost();
+      });
+
+      btnAccept.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        accepterSuggestion();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if ((e.key === 'Tab' || (e.key === 'ArrowRight' && input.selectionStart === input.value.length)) && suggestionCourante) {
+          e.preventDefault();
+          accepterSuggestion();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          ajouterLigneEpicerie('', true, div);
+        } else if (e.key === 'Backspace' && input.value === '') {
+          const toutes = Array.from(conteneur.querySelectorAll('.notepad-line'));
+          if (toutes.length > 1) {
+            e.preventDefault();
+            const idx = toutes.indexOf(div);
+            const precedent = toutes[Math.max(0, idx - 1)]?.querySelector('.line-input');
+            div.remove();
+            renumeroterLignes();
+            if (precedent) {
+              precedent.focus();
+              precedent.setSelectionRange(precedent.value.length, precedent.value.length);
+            }
+          }
+        }
+      });
+
+      btnDel.addEventListener('click', () => {
+        const toutes = conteneur.querySelectorAll('.notepad-line');
+        if (toutes.length <= 1) {
+          input.value = '';
+          input.focus();
+          majGhost();
+          sauvegarderBrouillonLignes();
+        } else {
+          div.remove();
+          renumeroterLignes();
+        }
+      });
+
+      if (apresElement && apresElement.nextSibling) {
+        conteneur.insertBefore(div, apresElement.nextSibling);
+      } else {
+        conteneur.appendChild(div);
+      }
+
+      renumeroterLignes();
+      if (avecFocus) input.focus();
+    }
+
+    function remplirLignesDepuisTableau(articles, avecLigneVideFin = false) {
+      const conteneur = document.getElementById('conteneurLignesEpicerie');
+      conteneur.innerHTML = '';
+      const liste = (articles && articles.length > 0) ? articles : LISTE_TEST_20_ARTICLES;
+      liste.forEach(art => ajouterLigneEpicerie(art, false));
+      if (avecLigneVideFin) ajouterLigneEpicerie('', false);
+    }
+
+    function chargerListeTest20Articles() {
+      remplirLignesDepuisTableau(LISTE_TEST_20_ARTICLES, false);
+    }
+
+    function viderToutesLesLignes() {
+      const conteneur = document.getElementById('conteneurLignesEpicerie');
+      conteneur.innerHTML = '';
+      ajouterLigneEpicerie('', true);
+    }
+
+    // ==========================================
+    // 2. NAVIGATION ENTRE LES 3 VUES
     // ==========================================
     function allerVersPage(page) {
-      const estComparateur = page === 'comparateur';
-      document.getElementById('navComparateur').classList.toggle('active', estComparateur);
-      document.getElementById('navListeCourse').classList.toggle('active', !estComparateur);
-      document.getElementById('pageComparateur').classList.toggle('hidden', !estComparateur);
-      document.getElementById('pageListe').classList.toggle('hidden', estComparateur);
+      document.getElementById('navComparateur').classList.toggle('active', page === 'comparateur');
+      document.getElementById('navListeCourse').classList.toggle('active', page === 'liste');
+      document.getElementById('navMesListes').classList.toggle('active', page === 'meslistes');
+
+      document.getElementById('pageComparateur').classList.toggle('hidden', page !== 'comparateur');
+      document.getElementById('pageListe').classList.toggle('hidden', page !== 'liste');
+      document.getElementById('pageMesListes').classList.toggle('hidden', page !== 'meslistes');
+
+      if (page === 'meslistes') afficherListesSauvegardees();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ==========================================
-    // 2. GESTION DE L'ESSAI GRATUIT DE 7 JOURS
+    // 3. ESSAI GRATUIT 7 JOURS
     // ==========================================
     function verifierEtatEssai() {
       const debutEssai = localStorage.getItem('matchprice_trial_start');
@@ -562,11 +886,11 @@ pain</textarea>
     function reinitialiserEssai() {
       localStorage.removeItem('matchprice_trial_start');
       verifierEtatEssai();
-      alert('Essai gratuit de 7 jours réinitialisé ! Il redémarrera au prochain calcul.');
+      alert('Essai gratuit de 7 jours réinitialisé !');
     }
 
     // ==========================================
-    // 3. GESTION DES LISTES ENREGISTRÉES
+    // 4. PAGE DÉDIÉE : MES LISTES ENREGISTRÉES
     // ==========================================
     function chargerListesSauvegardees() {
       try {
@@ -576,48 +900,68 @@ pain</textarea>
       }
     }
 
+    function mettreAJourBadgeListes() {
+      const listes = chargerListesSauvegardees();
+      const badge = document.getElementById('badgeNbSaved');
+      if (listes.length > 0) {
+        badge.innerText = listes.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
     function afficherListesSauvegardees() {
       const listes = chargerListesSauvegardees();
+      mettreAJourBadgeListes();
       const conteneur = document.getElementById('conteneurListesSauvegardees');
 
       if (listes.length === 0) {
-        conteneur.innerHTML = '<span style="font-size:0.8rem; color:#64748b;">Aucune liste enregistrée</span>';
+        conteneur.innerHTML = '<p style="color:#64748b; text-align:center; padding:16px 0;">Aucune liste enregistrée pour le moment.</p>';
         return;
       }
 
       conteneur.innerHTML = listes.map((l, idx) => `
-        <div class="saved-chip" onclick="appliquerListeSauvegardee(${idx})">
-          <span>📋 ${echapperHtml(l.nom)} (${l.articles.length})</span>
-          <span class="del-x" title="Supprimer cette liste" onclick="event.stopPropagation(); supprimerListeSauvegardee(${idx})">×</span>
+        <div class="saved-list-card">
+          <div>
+            <h4>📋 ${echapperHtml(l.nom)} <span style="font-size:0.8rem; color:#94a3b8; font-weight:500;">(${l.articles.length} articles)</span></h4>
+            <div class="saved-list-preview">${echapperHtml(l.articles.join(' • '))}</div>
+          </div>
+          <div class="saved-list-btns">
+            <button type="button" class="btn-secteur" onclick="chargerListeDansComparateur(${idx})">📥 Charger</button>
+            <button type="button" class="btn-back-compare" style="border-color:#ef4444; color:#f87171;" onclick="supprimerListeSauvegardee(${idx})">Supprimer</button>
+          </div>
         </div>
       `).join('');
     }
 
-    function enregistrerListeCourante() {
-      const texte = document.getElementById('listeInput').value.trim();
-      const articles = texte.split('\n').map(l => l.trim()).filter(Boolean);
-      if (articles.length === 0) return alert('Écris au moins un article avant d’enregistrer ta liste !');
+    function enregistrerListeDepuisPage() {
+      const articles = obtenirArticlesDepuisLignes();
+      if (articles.length === 0) {
+        return alert('Ta liste est vide ! Ajoute d’abord des articles dans l’onglet Comparateur.');
+      }
 
-      const nom = prompt('Donne un nom à cette liste (ex: Épicerie de la semaine, Déjeuner, BBQ) :', 'Épicerie de la semaine');
-      if (!nom || !nom.trim()) return;
+      const nomInput = document.getElementById('nomNouvelleListe');
+      const nom = (nomInput.value || '').trim() || `Liste du ${new Date().toLocaleDateString('fr-CA')}`;
 
       const listes = chargerListesSauvegardees();
-      const existante = listes.findIndex(l => l.nom.toLowerCase() === nom.trim().toLowerCase());
+      const existante = listes.findIndex(l => l.nom.toLowerCase() === nom.toLowerCase());
       if (existante >= 0) {
         listes[existante].articles = articles;
       } else {
-        listes.push({ nom: nom.trim(), articles });
+        listes.push({ nom, articles });
       }
 
       localStorage.setItem('matchprice_saved_lists', JSON.stringify(listes));
+      nomInput.value = '';
       afficherListesSauvegardees();
     }
 
-    function appliquerListeSauvegardee(index) {
+    function chargerListeDansComparateur(index) {
       const listes = chargerListesSauvegardees();
       if (!listes[index]) return;
-      document.getElementById('listeInput').value = listes[index].articles.join('\n');
-      detecterSuggestions();
+      remplirLignesDepuisTableau(listes[index].articles, true);
+      allerVersPage('comparateur');
     }
 
     function supprimerListeSauvegardee(index) {
@@ -628,7 +972,7 @@ pain</textarea>
     }
 
     // ==========================================
-    // 4. SUGGESTIONS EN DIRECT & MODALE PREUVE
+    // 5. MODALE PREUVE & UTILITAIRES
     // ==========================================
     function enregistrerPreuve(data) {
       const idx = preuvesCache.length;
@@ -675,55 +1019,6 @@ pain</textarea>
       document.getElementById('modalePreuve').classList.add('hidden');
     }
 
-    function detecterSuggestions() {
-      clearTimeout(timerSuggestions);
-      timerSuggestions = setTimeout(async () => {
-        const textarea = document.getElementById('listeInput');
-        const lignes = textarea.value.split('\n');
-        const zone = document.getElementById('zoneSuggestions');
-
-        const posCurseur = textarea.selectionStart || 0;
-        const indexLigneActive = textarea.value.slice(0, posCurseur).split('\n').length - 1;
-        const ligneCourante = (lignes[indexLigneActive] || '').trim();
-
-        if (ligneCourante.length < 2) {
-          zone.innerHTML = '';
-          return;
-        }
-
-        const matchQte = ligneCourante.match(/^(\d+\s*(?:x\b)?\s+)/i);
-        const prefixeQte = matchQte ? matchQte[1] : '';
-
-        try {
-          const res = await fetch(`/api/suggestions?q=${encodeURIComponent(ligneCourante)}`);
-          const suggestions = await res.json();
-
-          if (!suggestions || suggestions.length === 0) {
-            zone.innerHTML = '';
-            return;
-          }
-
-          let html = `<span style="font-size:0.82rem; color:#94a3b8;">💡 Suggestions :</span>`;
-          suggestions.forEach(s => {
-            const valeurComplexe = (prefixeQte + s.texte).replace(/'/g, "\\'");
-            const infoPrix = s.prixDes ? ` • dès ${s.prixDes} $` : '';
-            html += `<button type="button" class="chip" onclick="remplacerLigne(${indexLigneActive}, '${valeurComplexe}')">${echapperHtml(prefixeQte + s.texte)} <span style="opacity:0.75;">(${s.nbMagasins} mag.${infoPrix})</span></button>`;
-          });
-          zone.innerHTML = html;
-        } catch {
-          zone.innerHTML = '';
-        }
-      }, 180);
-    }
-
-    function remplacerLigne(indexLigne, nouvelleValeur) {
-      const textarea = document.getElementById('listeInput');
-      const lignes = textarea.value.split('\n');
-      lignes[indexLigne] = nouvelleValeur;
-      textarea.value = lignes.join('\n');
-      detecterSuggestions();
-    }
-
     function changerOnglet(num) {
       document.getElementById('tab1').classList.toggle('active', num === 1);
       document.getElementById('tab2').classList.toggle('active', num === 2);
@@ -731,8 +1026,16 @@ pain</textarea>
       document.getElementById('vueMode2').classList.toggle('hidden', num !== 2);
     }
 
+    function echapperHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function echapperAttribut(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     // ==========================================
-    // 5. CALCUL & AJUSTEMENT DES CHOIX (PAGE 1)
+    // 6. CALCUL & RÉSULTATS
     // ==========================================
     async function lancerCalcul() {
       if (!verifierEtatEssai()) return;
@@ -741,13 +1044,14 @@ pain</textarea>
       const codePostal = document.getElementById('codePostal').value.trim();
       const inclureCostco = document.getElementById('inclureCostco').checked;
       const exclureEnLigne = document.getElementById('exclureEnLigne').checked;
-      const articles = document.getElementById('listeInput').value.split('\n').filter(l => l.trim() !== '');
+      const articles = obtenirArticlesDepuisLignes();
 
       if (codePostal.replace(/\s+/g, '').length < 3) {
         return alert('Entre un code postal valide (ex: J8B 2C2) pour comparer les prix de ton secteur !');
       }
-      if (articles.length === 0) return alert('Ajoute au moins un article !');
+      if (articles.length === 0) return alert('Ajoute au moins un article sur ta liste !');
 
+      mettreAJourConfigSilencieusement();
       sauvegarderPreferences();
       btn.disabled = true;
       btn.innerText = '⏳ Recherche des meilleurs prix en cours...';
@@ -804,10 +1108,6 @@ pain</textarea>
       afficherTout();
     }
 
-    function echapperHtml(str) {
-      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
     function afficherTout() {
       preuvesCache = [];
       const magasinsFiltres = obtenirMagasinsAutorises(donneesActuelles.magasinsPrincipaux || []);
@@ -841,6 +1141,8 @@ pain</textarea>
 
       const comparables = classement.filter(m => m.trouves === gagnant.trouves);
       const plusCher = comparables[comparables.length - 1] || gagnant;
+      const deuxieme = comparables[1] || plusCher;
+
       if (!magasinSelectionne || !magasinsFiltres.includes(magasinSelectionne)) {
         magasinSelectionne = gagnant.magasin;
       }
@@ -853,7 +1155,11 @@ pain</textarea>
       if (gagnant.trouves < nbTotalDemande) {
         document.getElementById('m1Economie').innerText = `${gagnant.trouves}/${nbTotalDemande} articles trouvés (manque : ${gagnant.manquants.join(', ')})`;
       } else if (plusCher.magasin !== gagnant.magasin) {
-        document.getElementById('m1Economie').innerText = `Panier complet (${gagnant.trouves}/${nbTotalDemande}) • ${(plusCher.total - gagnant.total).toFixed(2)} $ moins cher que ${plusCher.magasin} (${plusCher.total.toFixed(2)} $)`;
+        const ecoMax = (plusCher.total - gagnant.total).toFixed(2);
+        const info2e = (deuxieme.magasin !== plusCher.magasin && deuxieme.magasin !== gagnant.magasin)
+          ? ` (${(deuxieme.total - gagnant.total).toFixed(2)} $ de moins que ${deuxieme.magasin})`
+          : '';
+        document.getElementById('m1Economie').innerText = `Panier complet (${gagnant.trouves}/${nbTotalDemande}) • Économie jusqu'à ${ecoMax} $ vs ${plusCher.magasin}${info2e}`;
       } else {
         document.getElementById('m1Economie').innerText = `Seul magasin avec tous les articles (${gagnant.trouves}/${nbTotalDemande})`;
       }
@@ -861,20 +1167,30 @@ pain</textarea>
       document.getElementById('m1ListeMagasins').innerHTML = classement.map((m, i) => {
         const idxOrig = donneesActuelles.magasinsPrincipaux.indexOf(m.magasin);
         const estIncomplet = m.trouves < nbTotalDemande;
+        const ecoMag = (!estIncomplet && plusCher.total > m.total)
+          ? Math.max(0, plusCher.total - m.total)
+          : 0;
+        const badgeEco = ecoMag > 0
+          ? `<span style="font-size:0.76rem; background:#064e3b; color:#6ee7b7; border:1px solid #10b981; padding:2px 8px; border-radius:99px; margin-left:8px; font-weight:700;">💰 Économie : ${ecoMag.toFixed(2)} $ vs ${echapperHtml(plusCher.magasin)}</span>`
+          : '';
         const infoManquant = estIncomplet
           ? `<span style="font-size:0.78rem; color:#fbbf24; margin-left:8px;">⚠️ ${m.trouves}/${nbTotalDemande} (manque : ${echapperHtml(m.manquants.join(', '))})</span>`
           : `<span style="font-size:0.78rem; color:#34d399; margin-left:8px;">✓ ${m.trouves}/${nbTotalDemande}</span>`;
 
         return `
           <div class="store-row ${m.magasin === magasinSelectionne ? 'selected' : ''}" onclick="selectionnerMagasinIdx(${idxOrig})">
-            <span><strong>#${i + 1} ${echapperHtml(m.magasin)}</strong>${infoManquant} ${m.magasin === magasinSelectionne ? '👈' : ''}</span>
+            <span><strong>#${i + 1} ${echapperHtml(m.magasin)}</strong>${infoManquant}${badgeEco} ${m.magasin === magasinSelectionne ? '👈' : ''}</span>
             <span style="font-weight:700; color:${i === 0 ? '#34d399' : (estIncomplet ? '#94a3b8' : '#f8fafc')}">${m.total.toFixed(2)} $</span>
           </div>
         `;
       }).join('');
 
+      const objMagSelectionne = classement.find(m => m.magasin === magasinSelectionne) || gagnant;
+      const ecoSelection = Math.max(0, plusCher.total - objMagSelectionne.total);
+      const texteGainBtn = ecoSelection > 0 ? ` • ${ecoSelection.toFixed(2)} $ d'économie` : '';
+
       document.getElementById('m1TitreDetail').innerText = `📋 Ajuste tes produits pour ${magasinSelectionne} :`;
-      document.getElementById('btnValiderMode1').innerText = `✅ Accepter (${magasinSelectionne}) et ouvrir ma liste →`;
+      document.getElementById('btnValiderMode1').innerText = `✅ Accepter (${magasinSelectionne}${texteGainBtn}) et ouvrir ma liste →`;
 
       document.getElementById('m1DetailPanier').innerHTML = details.map((item, idxArt) => {
         const options = item.optionsParMagasin[magasinSelectionne] || [];
@@ -969,7 +1285,7 @@ pain</textarea>
                   <div class="thumb-placeholder">❓</div>
                   <div>
                     <div style="font-weight:700;">${echapperHtml(item.article)} <span class="badge reg">Non trouvé</span></div>
-                    <div style="font-size:0.85rem; color:#94a3b8;">Aucune correspondance dans les magasins de ton secteur</div>
+                    <div style="font-size:0.85rem; color:#94a3b8;">Aucune correspondance dans les magasins proches</div>
                   </div>
                 </div>
                 <div style="font-size:1rem; font-weight:700; color:#64748b;">—</div>
@@ -1037,16 +1353,13 @@ pain</textarea>
 
       document.getElementById('m2TotalPrix').innerText = totalOpt.toFixed(2) + ' $';
       const ecoSurMemesArticles = Math.max(0, gagnant.total - totalOptSurArticlesGagnant).toFixed(2);
-      if (trouvesOpt > gagnant.trouves) {
-        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ sur les ${gagnant.trouves} articles communs avec ${gagnant.magasin}`;
-      } else {
-        const ecoVsMax = Math.max(0, plusCher.total - totalOpt).toFixed(2);
-        document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles trouvés • Tu épargnes ${ecoSurMemesArticles} $ de plus que chez ${gagnant.magasin} (${ecoVsMax} $ vs ${plusCher.magasin})`;
-      }
+      const ecoVsMax = Math.max(0, plusCher.total - totalOpt).toFixed(2);
+      document.getElementById('m2Economie').innerText = `✓ ${trouvesOpt}/${nbTotalDemande} articles • Économie jusqu'à ${ecoVsMax} $ vs ${plusCher.magasin} (${ecoSurMemesArticles} $ de plus que ${gagnant.magasin})`;
+      document.getElementById('btnValiderMode2').innerText = `✅ Accepter (${ecoVsMax} $ d'économie) et ouvrir ma liste →`;
     }
 
     // ==========================================
-    // 6. VALIDATION & PAGE 2 : MA LISTE EN MAGASIN
+    // 7. VALIDATION & PAGE 2 : EN MAGASIN
     // ==========================================
     function validerEtAllerEnMagasin(mode) {
       if (!donneesActuelles) return;
@@ -1056,6 +1369,18 @@ pain</textarea>
       const articlesRetenus = [];
       let totalPrevu = 0;
       let titreDestination = '';
+
+      const totauxParMag = magasinsFiltres.map(mag => {
+        let t = 0;
+        let n = 0;
+        donneesActuelles.details.forEach(item => {
+          const opts = item.optionsParMagasin[mag] || [];
+          const c = opts[item.indexChoixMagasin[mag] || 0];
+          if (c) { t += c.prix; n++; }
+        });
+        return { mag, t, n };
+      }).filter(x => x.n > 0);
+      const maxTotal = totauxParMag.length > 0 ? Math.max(...totauxParMag.map(x => x.t)) : 0;
 
       if (mode === 'mode1') {
         titreDestination = `🏪 Épicerie chez ${magasinSelectionne}`;
@@ -1100,9 +1425,12 @@ pain</textarea>
         });
       }
 
+      const economieRealisee = Math.max(0, parseFloat((maxTotal - totalPrevu).toFixed(2)));
+
       listeValidee = {
         titreDestination,
         totalPrevu,
+        economieRealisee,
         articles: articlesRetenus
       };
 
@@ -1149,7 +1477,10 @@ pain</textarea>
       badgeNav.innerText = `${nbCoches}/${totalArticles}`;
       badgeNav.classList.remove('hidden');
 
-      document.getElementById('titreMagasinListe').innerText = listeValidee.titreDestination;
+      const infoEco = listeValidee.economieRealisee > 0
+        ? ` • 💰 ${listeValidee.economieRealisee.toFixed(2)} $ économisés`
+        : '';
+      document.getElementById('titreMagasinListe').innerText = listeValidee.titreDestination + infoEco;
       document.getElementById('budgetTotalListe').innerText = listeValidee.totalPrevu.toFixed(2) + ' $';
       document.getElementById('texteProgressionListe').innerHTML = `🛒 <strong>${nbCoches} / ${totalArticles}</strong> articles dans ton panier (<strong>${montantRamasse.toFixed(2)} $</strong> ramassés)`;
       document.getElementById('barreProgressionFill').style.width = pourcentage + '%';
@@ -1194,7 +1525,22 @@ pain</textarea>
       }).join('');
     }
 
-    // Initialisation au chargement
+    // ==========================================
+    // INITIALISATION AU CHARGEMENT
+    // ==========================================
+    try {
+      const brouillon = JSON.parse(localStorage.getItem('matchprice_draft_lines') || 'null');
+      if (Array.isArray(brouillon) && brouillon.length > 0) {
+        const conteneur = document.getElementById('conteneurLignesEpicerie');
+        conteneur.innerHTML = '';
+        brouillon.forEach(val => ajouterLigneEpicerie(val, false));
+      } else {
+        remplirLignesDepuisTableau(['lait 2% 2l', 'oeufs 12', 'beurre', 'pain tranche', 'bacon'], true);
+      }
+    } catch {
+      remplirLignesDepuisTableau(['lait 2% 2l', 'oeufs 12', 'beurre', 'pain tranche', 'bacon'], true);
+    }
+
     try {
       const sauvegardeListeActive = localStorage.getItem('matchprice_active_shopping_list');
       if (sauvegardeListeActive) {
@@ -1205,8 +1551,7 @@ pain</textarea>
 
     chargerPreferences();
     verifierEtatEssai();
-    afficherListesSauvegardees();
-    detecterSuggestions();
+    mettreAJourBadgeListes();
   </script>
 </body>
 </html>

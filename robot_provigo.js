@@ -80,7 +80,7 @@ async function defilerEtCharger(page) {
   let compteurProvigo = 0;
 
   for (const urlRayon of RAYONS_PROVIGO) {
-    const nomRayon = urlRayon.split('/alimentation/')[1]?.split('/c/')[0] || 'rayon';
+    const nomRayon = decodeURIComponent(urlRayon.split('/alimentation/')[1]?.split('/c/')[0] || 'rayon');
     const pageRayon = await context.newPage();
     const titresDejaVusRayon = new Set();
 
@@ -160,6 +160,7 @@ async function defilerEtCharger(page) {
             enSpecial,
             prixUnitaire: p.prixUnitaire,
             image: p.image,
+            rayon: nomRayon,
             maj: new Date().toISOString().split('T')[0]
           };
           compteurProvigo++;

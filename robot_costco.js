@@ -209,6 +209,7 @@ async function lireProduitsPage(page) {
             enSpecial: p.enSpecial,
             prixUnitaire: '',
             image: p.image,
+            rayon: motCle,
             maj: new Date().toISOString().split('T')[0]
           };
           enregistres++;
@@ -261,6 +262,7 @@ async function lireProduitsPage(page) {
           enSpecial: p.enSpecial,
           prixUnitaire: '',
           image: p.image,
+          rayon: motFrais,
           maj: new Date().toISOString().split('T')[0]
         };
         enregFrais++;

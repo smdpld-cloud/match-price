@@ -1,7 +1,10 @@
 const { chromium } = require('playwright');
+const { spawn } = require('child_process');
 const fs = require('fs');
+const path = require('path');
 
 const FICHIER_CATALOGUE = 'catalogue.json';
+const DOSSIER_PROFIL = path.join(__dirname, 'profil_chrome_metro_superc');
 
 const BANNIERES = [
   {
@@ -13,6 +16,15 @@ const BANNIERES = [
     urlAccueil: 'https://www.metro.ca/epicerie-en-ligne/allees'
   }
 ];
+
+function trouverChrome() {
+  const chemins = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe')
+  ];
+  return chemins.find(c => fs.existsSync(c));
+}
 
 function chargerCatalogue() {
   try {
@@ -28,30 +40,77 @@ function nettoyerPrix(texte) {
   return match ? parseFloat(match[1]) : null;
 }
 
+function pauseAleatoire(minMs, maxMs) {
+  const delai = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+  return new Promise(r => setTimeout(r, delai));
+}
+
+async function attendreSiCloudflare(page) {
+  const estBloque = async () => {
+    const titre = (await page.title().catch(() => '')).toLowerCase();
+    if (titre.includes('just a moment') || titre.includes('instant') || titre.includes('vérification') || titre.includes('attention required')) {
+      return true;
+    }
+    return await page.locator('text=/vérifiez que vous êtes humain|verify you are human/i').first().isVisible().catch(() => false);
+  };
+
+  if (!(await estBloque())) return;
+
+  console.log('\n🛡️ Vérification Cloudflare détectée ! Coche la case dans Chrome si nécessaire (attente max 2 min)...');
+  const debut = Date.now();
+  while (await estBloque()) {
+    if (Date.now() - debut > 120000) {
+      console.log('⚠️ Toujours bloqué après 2 min, on continue...');
+      break;
+    }
+    await pauseAleatoire(2500, 3500);
+  }
+  await pauseAleatoire(2000, 3000);
+  console.log('✅ Débloqué ! Reprise de la récolte...\n');
+}
+
 (async () => {
+  const chromePath = trouverChrome();
+  if (!chromePath) {
+    console.log('❌ Google Chrome introuvable sur ce PC.');
+    return;
+  }
+
   const catalogue = chargerCatalogue();
-  const browser = await chromium.launch({
-    headless: false,
-    args: ['--disable-blink-features=AutomationControlled']
+
+  const processusChrome = spawn(chromePath, [
+    '--remote-debugging-port=9222',
+    `--user-data-dir=${DOSSIER_PROFIL}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-blink-features=AutomationControlled',
+    '--start-maximized',
+    BANNIERES[0].urlAccueil
+  ], { detached: true, stdio: 'ignore' });
+
+  console.log('🚀 Lancement de Google Chrome natif pour Super C & Metro...');
+  await pauseAleatoire(5000, 6500);
+
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  const context = browser.contexts()[0];
+
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
   });
-  const context = await browser.newContext({
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-    locale: 'fr-CA',
-    viewport: { width: 1280, height: 800 }
-  });
+
+  const page = context.pages()[0] || await context.newPage();
 
   for (const banniere of BANNIERES) {
     console.log(`\n🚀 Ouverture de ${banniere.nom}...`);
     let compteurBanniere = 0;
     let liensAllees = [];
 
-    // 1. Onglet dédié uniquement pour lister les rayons de la bannière
-    const pageAccueil = await context.newPage();
     try {
-      await pageAccueil.goto(banniere.urlAccueil, { waitUntil: 'load', timeout: 35000 });
-      await pageAccueil.waitForTimeout(3000);
+      await page.goto(banniere.urlAccueil, { waitUntil: 'domcontentloaded', timeout: 35000 });
+      await pauseAleatoire(3000, 4500);
+      await attendreSiCloudflare(page);
 
-      liensAllees = await pageAccueil.evaluate(() => {
+      liensAllees = await page.evaluate(() => {
         const ancres = Array.from(document.querySelectorAll('a[href*="/allees/"]'));
         const urls = new Set();
         for (const a of ancres) {
@@ -67,26 +126,24 @@ function nettoyerPrix(texte) {
       });
     } catch (err) {
       console.log(`⚠️ Impossible de lister les rayons de ${banniere.nom} : ${err.message}`);
-    } finally {
-      await pageAccueil.close();
     }
 
     console.log(`📂 ${liensAllees.length} rayons détectés chez ${banniere.nom}.`);
 
-    // 2. Un onglet isolé par rayon (aucune collision possible entre rayons)
     for (const urlAllee of liensAllees) {
-      const nomRayon = urlAllee.split('/').pop();
-      const pageRayon = await context.newPage();
+      const nomRayon = decodeURIComponent(urlAllee.split('/').pop() || 'rayon');
       let pageNum = 1;
 
       try {
-        await pageRayon.goto(urlAllee, { waitUntil: 'load', timeout: 30000 });
-        await pageRayon.waitForTimeout(2500);
+        await page.goto(urlAllee, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await pauseAleatoire(3000, 4500);
+        await attendreSiCloudflare(page);
 
         while (true) {
-          await pageRayon.waitForSelector('.default-product-tile, .product-tile', { timeout: 6000 }).catch(() => {});
+          await page.waitForSelector('.default-product-tile, .product-tile', { timeout: 8000 }).catch(() => {});
+          await attendreSiCloudflare(page);
 
-          const produits = await pageRayon.evaluate(() => {
+          const produits = await page.evaluate(() => {
             const cartes = document.querySelectorAll('.default-product-tile, .product-tile');
             return Array.from(cartes).map(carte => {
               const marque = carte.querySelector('.head__brand, .product-brand')?.innerText?.trim() || '';
@@ -125,6 +182,7 @@ function nettoyerPrix(texte) {
               enSpecial,
               prixUnitaire: p.prixUnitaire,
               image: p.image,
+              rayon: nomRayon,
               maj: new Date().toISOString().split('T')[0]
             };
             compteurBanniere++;
@@ -132,7 +190,7 @@ function nettoyerPrix(texte) {
 
           console.log(`   • ${banniere.nom} / ${nomRayon} (page ${pageNum}) : ${produits.length} produits`);
 
-          const urlSuivante = await pageRayon.evaluate((numActuel) => {
+          const urlSuivante = await page.evaluate((numActuel) => {
             const lienNext = document.querySelector('a.ppn--element[aria-label*="Suivant"], a.ppn--element[aria-label*="Next"], a[rel="next"]');
             if (lienNext && lienNext.href) return lienNext.href;
             const lienPage = Array.from(document.querySelectorAll('a.ppn--element')).find(a => a.innerText.trim() === String(numActuel + 1));
@@ -142,23 +200,22 @@ function nettoyerPrix(texte) {
           if (!urlSuivante || pageNum >= 45) break;
 
           pageNum++;
-          await pageRayon.waitForTimeout(2000);
-          await pageRayon.goto(urlSuivante, { waitUntil: 'load', timeout: 30000 });
-          await pageRayon.waitForTimeout(2000);
+          await pauseAleatoire(3000, 5000);
+          await page.goto(urlSuivante, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await pauseAleatoire(2500, 4000);
         }
       } catch (err) {
         console.log(`   ⚠️ Rayon ${nomRayon} ignoré (${err.message.split('\n')[0]})`);
-      } finally {
-        await pageRayon.close();
       }
 
       fs.writeFileSync(FICHIER_CATALOGUE, JSON.stringify(catalogue));
-      await new Promise(r => setTimeout(r, 1500));
+      await pauseAleatoire(2000, 3500);
     }
 
     console.log(`✅ ${banniere.nom} terminé : ${compteurBanniere} articles enregistrés.`);
   }
 
   await browser.close();
+  try { process.kill(processusChrome.pid); } catch {}
   console.log(`\n🎉 Mise à jour terminée ! Total dans catalogue.json : ${Object.keys(catalogue).length} produits.`);
 })();

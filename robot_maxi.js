@@ -82,7 +82,7 @@ function pauseAleatoire(minMs, maxMs) {
   let compteurMaxi = 0;
 
   for (const urlRayon of liensRayons) {
-    const nomRayon = urlRayon.split('/fr/')[1]?.split('/c/')[0] || 'rayon';
+    const nomRayon = decodeURIComponent(urlRayon.split('/fr/')[1]?.split('/c/')[0] || 'rayon');
     const pageRayon = await context.newPage();
 
     try {
@@ -156,6 +156,7 @@ function pauseAleatoire(minMs, maxMs) {
             enSpecial,
             prixUnitaire: p.prixUnitaire,
             image: p.image,
+            rayon: nomRayon,
             maj: new Date().toISOString().split('T')[0]
           };
           compteurMaxi++;

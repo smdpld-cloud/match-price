@@ -401,6 +401,7 @@ async function gererAntiRobotAutonome(page, context) {
             enSpecial: Boolean(prixReg && prixReg > prix),
             prixUnitaire: p.prixUnitaire,
             image: p.image,
+            rayon: nomRayon,
             maj: new Date().toISOString().split('T')[0]
           };
           enregistres++;
