@@ -55,6 +55,15 @@ function normaliserTexte(str) {
   return texte.replace(/\s+/g, ' ').trim();
 }
 
+function nettoyerTitreSuggestion(titre) {
+  return String(titre || '')
+    .replace(/,?\s*\d+[.,]\d{2}\s*\$\s*\/\s*[a-z0-9]+/gi, '')
+    .replace(/,?\s*cons\.?\s*\d+[.,]\d{2}\s*\$.*$/i, '')
+    .replace(/\b(\w+(?:\s+\w+)?)\s+\1\b/gi, '$1')
+    .replace(/[,\s]+$/, '')
+    .trim();
+}
+
 function obtenirVariantesMot(mot) {
   const sing = mot.endsWith('s') && mot.length > 3 ? mot.slice(0, -1) : mot;
   for (const groupe of GROUPES_SYNONYMES) {
@@ -77,7 +86,7 @@ function genererVariantesRequete(reqNorm) {
         suivantes.push(base ? `${base} ${opt}` : opt);
       }
     }
-    variantes = suivantes.slice(0, 4); // Maximum 4 variantes pour rester rapide
+    variantes = suivantes.slice(0, 4);
   }
   return Array.from(new Set(variantes));
 }
@@ -189,13 +198,13 @@ function chargerCatalogues() {
   fuseCatalogue = new Fuse(catalogueLocal, {
     keys: ['titreNorm'],
     includeScore: true,
-    threshold: 0.4,
+    threshold: 0.3,
     ignoreLocation: true,
-    minMatchCharLength: 3
+    minMatchCharLength: 4
   });
 
   const avecRayon = catalogueLocal.filter(i => i.familleRayon).length;
-  console.log(`📦 Catalogue chargé : ${catalogueLocal.length} produits (dont ${avecRayon} classés par allée) + index Fuse.js prêt.`);
+  console.log(`📦 Catalogue chargé : ${catalogueLocal.length} produits (dont ${avecRayon} classés par allée) + secours Fuse.js prêt.`);
 }
 
 // ==========================================
@@ -244,7 +253,6 @@ async function chercherSurFlipp(codePostal, requete) {
         const prix = parseFloat(it.current_price);
         if (!it.name || isNaN(prix) || prix <= 0) return null;
 
-        // Bloque les circulaires futures (ex: demain jeudi) ou expirées
         const debut = it.valid_from ? String(it.valid_from).slice(0, 10) : '';
         const fin = it.valid_to ? String(it.valid_to).slice(0, 10) : '';
         if (debut && debut > aujourdhui) return null;
@@ -277,13 +285,12 @@ async function chercherSurFlipp(codePostal, requete) {
 }
 
 // ==========================================
-// 5. MOTEUR FLOU + GARDE-FOUS
+// 5. MOTEUR EXACT + SECOURS FLOU
 // ==========================================
-function motEstPresentFlou(texte, motsTitre, mot) {
+function motEstPresent(texte, motsTitre, mot, modeFlou = false) {
   const variantes = obtenirVariantesMot(mot);
 
   for (const v of variantes) {
-    // 1. Correspondance exacte ou pluriel (rapide)
     const regex = new RegExp(`(^|\\s)${v}s?(\\s|$)`);
     if (regex.test(texte)) return true;
     if (v.endsWith('s') && v.length > 3) {
@@ -291,11 +298,9 @@ function motEstPresentFlou(texte, motsTitre, mot) {
       if (new RegExp(`(^|\\s)${sing}s?(\\s|$)`).test(texte)) return true;
     }
 
-    // 2. Tolérance aux fautes de frappe (1 lettre pour 4-6 lettres, 2 lettres pour 7+)
-    if (v.length >= 4) {
-      const tolerance = v.length >= 7 ? 2 : 1;
+    if (modeFlou && v.length >= 7) {
       for (const w of motsTitre) {
-        if (Math.abs(w.length - v.length) <= tolerance && distanceLevenshtein(w, v) <= tolerance) {
+        if (Math.abs(w.length - v.length) <= 2 && distanceLevenshtein(w, v) <= 2) {
           return true;
         }
       }
@@ -309,13 +314,11 @@ function decouperRequete(requeteNorm) {
   let motsTexte = tokens.filter(m => !/^\d/.test(m) && m.length >= 2);
   const motsFormat = tokens.filter(m => /^\d/.test(m));
 
-  // Ignore les mots d'emballage (paquet, bouteilles, caisse...) s'il reste d'autres mots
   const sansEmballage = motsTexte.filter(m => !MOTS_EMBALLAGE.has(m));
   if (sansEmballage.length > 0) {
     motsTexte = sansEmballage;
   }
 
-  // Si l'utilisateur écrit "pates spaghetti", on retire le mot générique "pates"
   const sortesPates = ['spaghetti', 'penne', 'macaroni', 'fusilli', 'rigatoni', 'linguine', 'fettuccine', 'rotini', 'lasagne', 'farfalle'];
   if (motsTexte.some(m => sortesPates.includes(m))) {
     motsTexte = motsTexte.filter(m => m !== 'pate' && m !== 'pates');
@@ -333,7 +336,7 @@ function formatCorrespond(titre, fmt) {
   return false;
 }
 
-function evaluerPertinence(item, requeteNorm, familleAttendue) {
+function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false) {
   const titre = item.titreNorm;
   const motsTitre = titre.split(' ');
   const { motsTexte, motsFormat } = decouperRequete(requeteNorm);
@@ -356,8 +359,8 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
     return -1;
   }
 
-  // 4. Tous les mots principaux doivent correspondre (avec tolérance aux fautes et synonymes)
-  const tousPresents = motsTexte.every(m => motEstPresentFlou(titre, motsTitre, m));
+  // 4. Tous les mots principaux doivent correspondre
+  const tousPresents = motsTexte.every(m => motEstPresent(titre, motsTitre, m, modeFlou));
   if (!tousPresents) return -1;
 
   // Distinguer "pommes" (fruit) de "pommes de terre"
@@ -367,20 +370,21 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
     }
   }
 
-  // 5. Retirer la marque au début du titre
-  const titreSansMarque = titre
-    .replace(/^(?:club house|mccormick|compliments|selection|sans nom|le choix du president|irresistibles|great value|kirkland|surchoix|primo|catelli|barilla|italpasta|quebon|beatrice|natrel|lactantia|olymel|kraft|heinz|hunts|classico|gallo|bertolli|maple lodge|st hubert|la cage|gusta)\s+/, '');
+  // 5. Nettoyer les préfixes de provenance / taxes / marques
+  const titrePropre = titre
+    .replace(/\b(?:prepare au quebec|prepare au canada|taxes en sus|nouveau)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:club house|mccormick|compliments|selection|sans nom|le choix du president|irresistibles|great value|kirkland|surchoix|primo|catelli|barilla|italpasta|quebon|beatrice|natrel|lactantia|olymel|kraft|heinz|hunts|classico|gallo|bertolli|maple lodge|st hubert|la cage|gusta|knorr|clark)\s+/, '');
 
-  const parties = titreSansMarque.split(/\b(?:dans|au|aux|avec|saveur|facon|genre)\b|\ba\s+(?:la|l)\b/);
-  const sujetPrincipal = parties[0] || titreSansMarque;
-  const motsSujet = sujetPrincipal.split(' ');
+  const motsPropres = titrePropre.split(' ');
   const motClePrincipal = motsTexte[0];
   const variantesPrincipal = obtenirVariantesMot(motClePrincipal);
 
-  const indexMot = motsSujet.findIndex(w =>
+  const indexMotComplet = motsPropres.findIndex(w =>
     variantesPrincipal.some(v =>
       w.startsWith(v.slice(0, 4)) ||
-      (v.length >= 4 && distanceLevenshtein(w, v) <= (v.length >= 7 ? 2 : 1))
+      (modeFlou && v.length >= 7 && distanceLevenshtein(w, v) <= 2)
     )
   );
 
@@ -388,12 +392,14 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
     'poulet', 'aile', 'poitrine', 'cuisse', 'boeuf', 'porc', 'dinde', 'saumon', 'thon',
     'crevette', 'poisson', 'saucisse', 'jambon', 'bacon', 'fromage', 'pain', 'biscuit',
     'croustille', 'chip', 'sauce', 'soupe', 'jus', 'boisson', 'yogourt', 'gateau',
-    'muffin', 'tarte', 'pizza', 'pate', 'riz', 'mais', 'puree', 'nourriture', 'burger'
+    'muffin', 'tarte', 'pizza', 'pate', 'riz', 'mais', 'puree', 'nourriture', 'burger',
+    'courge', 'boulette', 'carre', 'salade', 'plat', 'accompagnement', 'sidekick',
+    'carbonara', 'sucette', 'bonbon', 'feve'
   ]);
 
   const motsRequeteSing = new Set(motsTexte.map(m => m.replace(/s$/, '')));
-  const precedeParAutreAliment = indexMot > 0 && motsSujet
-    .slice(0, indexMot)
+  const precedeParAutreAliment = indexMotComplet > 0 && motsPropres
+    .slice(0, indexMotComplet)
     .some(w => {
       const sing = w.replace(/s$/, '');
       return alimentsBase.has(sing) && !motsRequeteSing.has(sing);
@@ -409,9 +415,9 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
     score += 50;
   }
 
-  if (indexMot === 0) {
+  if (indexMotComplet === 0) {
     score += 70;
-  } else if (indexMot > 0) {
+  } else if (indexMotComplet > 0) {
     score += 30;
   } else {
     score -= 80;
@@ -419,7 +425,6 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
 
   if (item.type === 'SPÉCIAL') score += 15;
 
-  // Respect strict des formats (ex: 24x 500ml ne se fait plus battre par un 4 L en spécial)
   const formatsNonPct = motsFormat.filter(f => !f.endsWith('%'));
   formatsNonPct.forEach(fmt => {
     if (formatCorrespond(titre, fmt)) {
@@ -432,8 +437,8 @@ function evaluerPertinence(item, requeteNorm, familleAttendue) {
   return score;
 }
 
-function chercherCandidatsLocaux(reqNorm) {
-  if (!fuseCatalogue) return catalogueLocal;
+function chercherSecoursFuse(reqNorm) {
+  if (!fuseCatalogue) return [];
   const { motsTexte, motsFormat } = decouperRequete(reqNorm);
   const requetePropre = [...motsTexte, ...motsFormat].join(' ').trim();
   if (!requetePropre) return [];
@@ -443,7 +448,7 @@ function chercherCandidatsLocaux(reqNorm) {
   const resultats = [];
 
   for (const v of variantes) {
-    const hits = fuseCatalogue.search(v, { limit: 450 });
+    const hits = fuseCatalogue.search(v, { limit: 300 });
     for (const h of hits) {
       if (!vus.has(h.refIndex)) {
         vus.add(h.refIndex);
@@ -460,39 +465,66 @@ function chercherCandidatsLocaux(reqNorm) {
 app.get('/api/suggestions', (req, res) => {
   const qRaw = (req.query.q || '').replace(/^\d+\s*(?:x\b)?\s+/i, '').trim();
   const qNorm = normaliserTexte(qRaw);
-  if (qNorm.length < 2) return res.json([]);
+  if (qNorm.length < 2) return res.json({ formats: [], produits: [] });
+
+  const magsParam = (req.query.magasins || '').split(',').map(m => m.trim().toLowerCase()).filter(Boolean);
+  const magsAutorises = magsParam.length > 0 ? new Set(magsParam) : null;
 
   const familleAttendue = devinerFamilleRequete(qNorm);
-  const candidats = chercherCandidatsLocaux(qNorm);
   const groupes = new Map();
+  const compteurFormats = new Map();
 
-  candidats.forEach(item => {
-    const score = evaluerPertinence(item, qNorm, familleAttendue);
-    if (score < 80) return;
+  const ajouterCandidats = (liste, modeFlou) => {
+    liste.forEach(item => {
+      if (magsAutorises && !magsAutorises.has(item.magasin.toLowerCase())) return;
+      const score = evaluerPertinence(item, qNorm, familleAttendue, modeFlou);
+      if (score < 80) return;
 
-    const cle = item.titreNorm.split(' ').slice(0, 4).join(' ');
-    if (!groupes.has(cle)) {
-      groupes.set(cle, {
-        texte: item.titre.slice(0, 38),
-        magasins: new Set(),
-        prixMin: item.prix
+      const formatsTrouves = item.titreNorm.match(/\b\d+(?:[.,]\d+)?(?:ml|l|g|kg|un)\b/g) || [];
+      formatsTrouves.forEach(f => {
+        if (!qNorm.includes(f)) {
+          compteurFormats.set(f, (compteurFormats.get(f) || 0) + 1);
+        }
       });
-    }
-    const g = groupes.get(cle);
-    g.magasins.add(item.magasin);
-    if (item.prix < g.prixMin) g.prixMin = item.prix;
-  });
 
-  const resultat = Array.from(groupes.values())
+      const titrePropre = nettoyerTitreSuggestion(item.titre);
+      const cle = normaliserTexte(titrePropre).split(' ').slice(0, 5).join(' ');
+      if (!groupes.has(cle)) {
+        groupes.set(cle, {
+          texte: titrePropre.slice(0, 52),
+          image: item.image || '',
+          magasins: new Set(),
+          prixMin: item.prix
+        });
+      }
+      const g = groupes.get(cle);
+      g.magasins.add(item.magasin);
+      if (item.prix < g.prixMin) g.prixMin = item.prix;
+      if (!g.image && item.image) g.image = item.image;
+    });
+  };
+
+  ajouterCandidats(catalogueLocal, false);
+  if (groupes.size === 0) {
+    ajouterCandidats(chercherSecoursFuse(qNorm), true);
+  }
+
+  const formats = Array.from(compteurFormats.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([f]) => f);
+
+  const produits = Array.from(groupes.values())
     .sort((a, b) => b.magasins.size - a.magasins.size || a.prixMin - b.prixMin)
-    .slice(0, 6)
+    .slice(0, 8)
     .map(g => ({
       texte: g.texte,
+      image: g.image,
       nbMagasins: g.magasins.size,
       prixDes: g.prixMin.toFixed(2)
     }));
 
-  res.json(resultat);
+  res.json({ formats, produits });
 });
 
 app.post('/api/calculer', async (req, res) => {
@@ -510,36 +542,42 @@ app.post('/api/calculer', async (req, res) => {
     const requeteFlipp = [...motsTexte, ...motsFormat].join(' ').trim() || texteRecherche;
 
     const resultatsFlipp = await chercherSurFlipp(codePostal, requeteFlipp);
-    const candidatsLocaux = chercherCandidatsLocaux(reqNorm);
-    const candidats = [...resultatsFlipp, ...candidatsLocaux];
 
     const parMagasin = {};
     MAGASINS_PRINCIPAUX.forEach(m => { parMagasin[m] = []; });
-
     const dejaVus = new Set();
 
-    candidats.forEach(item => {
-      if (!MAGASINS_PRINCIPAUX.includes(item.magasin)) return;
-      if (exclureEnLigne && item.titreNorm.includes('lufa')) return;
+    const traiterListe = (liste, modeFlou) => {
+      liste.forEach(item => {
+        if (!MAGASINS_PRINCIPAUX.includes(item.magasin)) return;
+        if (exclureEnLigne && item.titreNorm.includes('lufa')) return;
 
-      const score = evaluerPertinence(item, reqNorm, familleAttendue);
-      if (score < 0) return;
+        const score = evaluerPertinence(item, reqNorm, familleAttendue, modeFlou);
+        if (score < 0) return;
 
-      const cleDedup = `${item.magasin}|${item.titreNorm}|${item.prix}`;
-      if (dejaVus.has(cleDedup)) return;
-      dejaVus.add(cleDedup);
+        const cleDedup = `${item.magasin}|${item.titreNorm}|${item.prix}`;
+        if (dejaVus.has(cleDedup)) return;
+        dejaVus.add(cleDedup);
 
-      parMagasin[item.magasin].push({
-        titre: quantite > 1 ? `${quantite}x ${item.titre}` : item.titre,
-        prix: parseFloat((item.prix * quantite).toFixed(2)),
-        prixUnitaire: item.prixUnitaire,
-        type: item.type,
-        magasin: item.magasin,
-        image: item.image,
-        valideJusqua: item.valideJusqua,
-        score
+        parMagasin[item.magasin].push({
+          titre: quantite > 1 ? `${quantite}x ${item.titre}` : item.titre,
+          prix: parseFloat((item.prix * quantite).toFixed(2)),
+          prixUnitaire: item.prixUnitaire,
+          type: item.type,
+          magasin: item.magasin,
+          image: item.image,
+          valideJusqua: item.valideJusqua,
+          score
+        });
       });
-    });
+    };
+
+    traiterListe([...resultatsFlipp, ...catalogueLocal], false);
+
+    const totalTrouves = Object.values(parMagasin).reduce((s, arr) => s + arr.length, 0);
+    if (totalTrouves === 0) {
+      traiterListe(chercherSecoursFuse(reqNorm), true);
+    }
 
     const optionsGlobales = [];
     const indexChoixMagasin = {};
@@ -578,5 +616,5 @@ app.post('/api/calculer', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Serveur Match Price (Fuse.js + filtres) prêt sur le port ${PORT}`);
+  console.log(`✅ Serveur Match Price prêt sur le port ${PORT}`);
 });

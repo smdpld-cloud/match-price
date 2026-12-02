@@ -39,11 +39,11 @@
     .checkbox-group { display: flex; flex-direction: column; gap: 8px; justify-content: center; flex: 1; min-width: 260px; }
     .checkbox-label { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.9rem; cursor: pointer; }
 
-    /* VRAIE LISTE D'ÉPICERIE LIGNE PAR LIGNE + AUTOCOMPLÉTION EN TEXTE GRIS */
+    /* VRAIE LISTE D'ÉPICERIE LIGNE PAR LIGNE + MENU CATALOGUE EN DIRECT */
     .notepad-box { background: #0f172a; border: 1px solid #475569; border-radius: 12px; padding: 8px 14px 12px 14px; margin-top: 6px; }
     .notepad-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px dashed #334155; font-size: 0.82rem; color: #94a3b8; gap: 8px; flex-wrap: wrap; }
-    .notepad-line { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1e293b; padding: 2px 0; transition: background 0.12s; }
-    .notepad-line:focus-within { border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.04); }
+    .notepad-line { position: relative; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1e293b; padding: 2px 0; transition: background 0.12s; }
+    .notepad-line:focus-within { border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.04); z-index: 30; }
     .line-num { color: #64748b; font-size: 0.82rem; font-weight: 700; width: 22px; text-align: right; user-select: none; flex-shrink: 0; }
 
     .line-input-wrap { position: relative; flex: 1; display: flex; align-items: center; min-width: 0; }
@@ -79,6 +79,93 @@
     }
     .line-input:focus { outline: none; }
     .line-input::placeholder { color: #475569; font-style: italic; }
+
+    /* MENU DÉROULANT CATALOGUE (FORMATS + PRODUITS AVEC PHOTO) */
+    .catalog-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      margin-top: 4px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      z-index: 50;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .dropdown-formats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      align-items: center;
+    }
+    .dropdown-formats-label {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .format-chip {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .format-chip:hover { background: #38bdf8; color: #0f172a; }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .dropdown-item:hover { background: #0f172a; }
+    .dropdown-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dropdown-thumb {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .dropdown-thumb-empty {
+      width: 38px;
+      height: 38px;
+      background: #0f172a;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .dropdown-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dropdown-meta { font-size: 0.74rem; color: #94a3b8; }
+    .dropdown-price { font-size: 0.84rem; font-weight: 800; color: #34d399; white-space: nowrap; }
+    .dropdown-empty { font-size: 0.84rem; color: #fbbf24; padding: 8px; text-align: center; }
 
     .btn-accept-ghost {
       background: #1e293b;
@@ -252,12 +339,12 @@
           <!-- VRAIE LISTE D'ÉPICERIE LIGNE PAR LIGNE -->
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; flex-wrap:wrap; gap:6px;">
             <label style="font-size:0.9rem; font-weight:700; color:#e2e8f0;">📝 Ma liste d'épicerie</label>
-            <span style="font-size:0.78rem; color:#94a3b8;"><strong>Tab</strong> ou <strong>→</strong> pour compléter • <strong>Entrée</strong> pour la ligne suivante</span>
+            <span style="font-size:0.78rem; color:#94a3b8;">Tape un mot puis choisis le format ou le produit dans le menu • <strong>Entrée</strong> pour la ligne suivante</span>
           </div>
 
           <div class="notepad-box">
             <div class="notepad-header">
-              <span># • Commence à écrire (ex: lait, oeufs, fromage, poulet...)</span>
+              <span># • Commence à écrire (ex: lait, oeufs, bacon, fromage, poulet...)</span>
               <span id="compteurLignes">0 article</span>
             </div>
             <div id="conteneurLignesEpicerie"></div>
@@ -414,7 +501,6 @@
 
     const SEPT_JOURS_MS = 7 * 24 * 60 * 60 * 1000;
 
-    // Dictionnaire propre de vrais noms d'épicerie au Québec (trié par priorité d'usage)
     const DICTIONNAIRE_EPICERIE_QC = [
       'lait 2% 2l', 'lait 1% 2l', 'lait 3.25% 2l', 'lait 2% 4l', 'lait au chocolat', 'lait d amande', 'lait d avoine',
       'oeufs 12', 'oeufs 18', 'oeufs 30',
@@ -451,11 +537,9 @@
         .replace(/[\u0300-\u036f]/g, '');
     }
 
-    // Trouve la meilleure complétion en texte gris pour ce que l'utilisateur tape
     function trouverCompletionInline(valeurBrute) {
       if (!valeurBrute || valeurBrute.trim().length < 2) return '';
 
-      // Gérer un éventuel préfixe de quantité (ex: "2 lai" -> "2 lait 2% 2l")
       const matchQte = valeurBrute.match(/^(\d+\s*(?:x\b)?\s+)(.*)$/i);
       const prefixeQte = matchQte ? matchQte[1] : '';
       const texteTape = matchQte ? matchQte[2] : valeurBrute;
@@ -469,7 +553,6 @@
       });
 
       if (!match) return '';
-      // Conserver exactement la casse tapée par l'utilisateur au début + la suite du dictionnaire
       return prefixeQte + texteTape + match.slice(texteTape.length);
     }
 
@@ -663,7 +746,7 @@
     }
 
     // ==========================================
-    // 1. VRAIE LISTE LIGNE PAR LIGNE + GHOST TEXT
+    // 1. VRAIE LISTE LIGNE PAR LIGNE + MENU CATALOGUE
     // ==========================================
     function obtenirArticlesDepuisLignes() {
       const inputs = document.querySelectorAll('#conteneurLignesEpicerie .line-input');
@@ -697,6 +780,7 @@
         <div class="line-input-wrap">
           <div class="line-ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
           <input type="text" class="line-input" autocomplete="off" spellcheck="false" placeholder="Écris un produit..." value="${echapperAttribut(valeur)}">
+          <div class="catalog-dropdown hidden"></div>
         </div>
         <button type="button" class="btn-accept-ghost hidden" title="Compléter (Tab ou →)">⇥</button>
         <button type="button" class="btn-del-line" title="Supprimer cette ligne">×</button>
@@ -705,10 +789,109 @@
       const input = div.querySelector('.line-input');
       const ghostTyped = div.querySelector('.ghost-typed');
       const ghostRest = div.querySelector('.ghost-rest');
+      const dropdown = div.querySelector('.catalog-dropdown');
       const btnAccept = div.querySelector('.btn-accept-ghost');
       const btnDel = div.querySelector('.btn-del-line');
 
       let suggestionCourante = '';
+      let timerRecherche = null;
+      let requeteId = 0;
+
+      function fermerDropdown() {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+      }
+
+      async function chargerSuggestionsCatalogue() {
+        const val = input.value.trim();
+        if (val.length < 2 || document.activeElement !== input) {
+          fermerDropdown();
+          return;
+        }
+
+        const idActuel = ++requeteId;
+        try {
+          const res = await fetch('/api/suggestions?q=' + encodeURIComponent(val));
+          if (!res.ok) return;
+          const data = await res.json();
+          if (idActuel !== requeteId || document.activeElement !== input) return;
+
+          const formats = data.formats || [];
+          const produits = data.produits || [];
+
+          if (formats.length === 0 && produits.length === 0) {
+            if (val.length >= 3) {
+              dropdown.innerHTML = `<div class="dropdown-empty">❌ Produit non disponible dans le catalogue</div>`;
+              dropdown.classList.remove('hidden');
+            } else {
+              fermerDropdown();
+            }
+            return;
+          }
+
+          let html = '';
+
+          if (formats.length > 0) {
+            html += `<div class="dropdown-formats">
+              <span class="dropdown-formats-label">Formats :</span>
+              ${formats.map(f => `<button type="button" class="format-chip" data-format="${echapperAttribut(f)}">+ ${echapperHtml(f)}</button>`).join('')}
+            </div>`;
+          }
+
+          if (produits.length > 0) {
+            html += produits.map(p => `
+              <div class="dropdown-item" data-texte="${echapperAttribut(p.texte)}">
+                <div class="dropdown-item-left">
+                  ${p.image
+                    ? `<img src="${echapperAttribut(p.image)}" class="dropdown-thumb" onerror="this.outerHTML='<div class=\\'dropdown-thumb-empty\\'>🛒</div>'">`
+                    : `<div class="dropdown-thumb-empty">🛒</div>`
+                  }
+                  <div style="min-width:0;">
+                    <div class="dropdown-title">${echapperHtml(p.texte)}</div>
+                    <div class="dropdown-meta">${p.nbMagasins} magasin${p.nbMagasins > 1 ? 's' : ''}</div>
+                  </div>
+                </div>
+                <div class="dropdown-price">dès ${echapperHtml(p.prixDes)} $</div>
+              </div>
+            `).join('');
+          }
+
+          dropdown.innerHTML = html;
+          dropdown.classList.remove('hidden');
+
+          dropdown.querySelectorAll('.format-chip').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              const fmt = btn.getAttribute('data-format');
+              input.value = `${input.value.trim()} ${fmt}`.trim();
+              sauvegarderBrouillonLignes();
+              majGhost();
+              chargerSuggestionsCatalogue();
+              input.focus();
+            });
+          });
+
+          dropdown.querySelectorAll('.dropdown-item').forEach(itemEl => {
+            itemEl.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              const matchQte = input.value.match(/^(\d+\s*(?:x\b)?\s+)/i);
+              const prefixeQte = matchQte ? matchQte[1] : '';
+              input.value = prefixeQte + itemEl.getAttribute('data-texte');
+              sauvegarderBrouillonLignes();
+              majGhost();
+              fermerDropdown();
+              input.focus();
+            });
+          });
+        } catch {
+          fermerDropdown();
+        }
+      }
+
+      function planifierSuggestions() {
+        clearTimeout(timerRecherche);
+        timerRecherche = setTimeout(chargerSuggestionsCatalogue, 180);
+      }
 
       function majGhost() {
         const val = input.value;
@@ -732,23 +915,30 @@
         suggestionCourante = '';
         majGhost();
         sauvegarderBrouillonLignes();
+        planifierSuggestions();
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
         return true;
       }
 
-      input.addEventListener('focus', majGhost);
+      input.addEventListener('focus', () => {
+        majGhost();
+        if (input.value.trim().length >= 2) planifierSuggestions();
+      });
+
       input.addEventListener('blur', () => {
         setTimeout(() => {
           ghostTyped.textContent = '';
           ghostRest.textContent = '';
           btnAccept.classList.add('hidden');
-        }, 120);
+          fermerDropdown();
+        }, 160);
       });
 
       input.addEventListener('input', () => {
         sauvegarderBrouillonLignes();
         majGhost();
+        planifierSuggestions();
       });
 
       btnAccept.addEventListener('mousedown', (e) => {
@@ -757,6 +947,10 @@
       });
 
       input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          fermerDropdown();
+          return;
+        }
         if ((e.key === 'Tab' || (e.key === 'ArrowRight' && input.selectionStart === input.value.length)) && suggestionCourante) {
           e.preventDefault();
           accepterSuggestion();
@@ -764,6 +958,7 @@
         }
         if (e.key === 'Enter') {
           e.preventDefault();
+          fermerDropdown();
           ajouterLigneEpicerie('', true, div);
         } else if (e.key === 'Backspace' && input.value === '') {
           const toutes = Array.from(conteneur.querySelectorAll('.notepad-line'));
@@ -787,6 +982,7 @@
           input.value = '';
           input.focus();
           majGhost();
+          fermerDropdown();
           sauvegarderBrouillonLignes();
         } else {
           div.remove();
