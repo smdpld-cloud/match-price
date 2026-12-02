@@ -131,7 +131,7 @@ function devinerFamilleRequete(reqNorm) {
   if (/(^|\s)(pain|bagels?|tortillas?|croissants?|brioche)\b/.test(reqNorm)) return 'boulangerie';
   if (/(^|\s)(poulet|boeuf|porc|steak|bacon|jambon|saucisses?|saumon|dinde|veal|veau|cotes)\b/.test(reqNorm)) return 'viande';
   if (/(^|\s)(bananes?|pommes?|oranges?|fraises?|bleuets?|raisins?|brocoli|carottes?|celeri|concombres?|laitue|epinards?|tomates?|oignons?|poivrons?|champignons?|patates?|avocats?)\b/.test(reqNorm) && !reqNorm.includes('sauce') && !reqNorm.includes('jus')) return 'fruits_legumes';
-  if (/(^|\s)(huile|vinaigre|sirop|miel|paprika|sel|poivre|origan|cumin|cannelle|pates?|spaghetti|penne|macaroni|fusilli|rigatoni|linguine|riz|farine|sucre|sauce|ketchup|moutarde|mayonnaise|capres|bouillon|soupe|thon)\b/.test(reqNorm)) return 'garde_manger';
+  if (/(^|\s)(huile|vinaigre|sirop|miel|paprika|sel|poivre|origan|cumin|cannelle|pates?|spaghetti|penne|macaroni|fusilli|rigatoni|linguine|riz|farine|sucre|sauce|ketchup|moutarde|mayonnaise|bouillon|soupe|thon)\b/.test(reqNorm)) return 'garde_manger';
   if (/(^|\s)(cafe|the|jus|eau|boisson)\b/.test(reqNorm)) return 'boissons';
   return '';
 }
