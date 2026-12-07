@@ -110,9 +110,11 @@ function distanceLevenshtein(a, b) {
 }
 
 // ==========================================
-// 2. CHARGEMENT DU CATALOGUE + INDEX FUSE.JS
+// 2. CHARGEMENT DU CATALOGUE + BASE MAÎTRE + INDEX FUSE.JS
 // ==========================================
 let catalogueLocal = [];
+let catalogueBrut = {};
+let baseMaitreListe = [];
 let fuseCatalogue = null;
 
 function normaliserMagasin(nomBrut) {
@@ -168,21 +170,93 @@ function extraireProduitsDepuisObjet(data, magDefaut, resultat = []) {
   return resultat;
 }
 
+function chargerBaseMaitre() {
+  const cheminBase = path.join(__dirname, 'base_maitre.json');
+  baseMaitreListe = [];
+
+  if (!fs.existsSync(cheminBase)) {
+    console.log('ℹ️ Aucune base_maitre.json trouvée pour le moment (mode catalogue seul).');
+    return;
+  }
+
+  try {
+    const brut = JSON.parse(fs.readFileSync(cheminBase, 'utf8'));
+    for (const [id, entree] of Object.entries(brut)) {
+      if (!entree || !entree.nom_maitre || !entree.magasins) continue;
+
+      const offres = {};
+      let imagePrincipale = '';
+      let prixMin = Infinity;
+
+      for (const [magBrut, info] of Object.entries(entree.magasins)) {
+        const mag = normaliserMagasin(magBrut);
+        if (!MAGASINS_PRINCIPAUX.includes(mag)) continue;
+
+        // Rafraîchit le prix depuis catalogue.json s'il existe encore (pour suivre nuit.js)
+        const offreFraiche = info.cle_catalogue && catalogueBrut[info.cle_catalogue]?.offres?.[mag];
+        const prix = Number(offreFraiche?.prix ?? info.prix);
+        if (!prix || isNaN(prix) || prix <= 0) continue;
+
+        const enSpecial = Boolean(offreFraiche ? offreFraiche.enSpecial : info.enSpecial);
+        const image = offreFraiche?.image || info.image || '';
+        const prixUnitaire = offreFraiche?.prixUnitaire || info.prixUnitaire || '';
+
+        offres[mag] = {
+          titre: info.nom || entree.nom_maitre,
+          titreNorm: normaliserTexte(info.nom || entree.nom_maitre),
+          prix,
+          prixUnitaire,
+          magasin: mag,
+          type: enSpecial ? 'SPÉCIAL' : 'Régulier',
+          image,
+          valideJusqua: ''
+        };
+
+        if (!imagePrincipale && image) imagePrincipale = image;
+        if (prix < prixMin) prixMin = prix;
+      }
+
+      const nbMagasins = Object.keys(offres).length;
+      if (nbMagasins < 2) continue;
+
+      baseMaitreListe.push({
+        id,
+        nom_maitre: entree.nom_maitre,
+        nomNorm: normaliserTexte(entree.nom_maitre),
+        marque: entree.marque || '',
+        format: entree.format || '',
+        categorie: entree.categorie || '',
+        image: imagePrincipale,
+        prixMin,
+        nbMagasins,
+        magasins: offres
+      });
+    }
+
+    console.log(`🧠 Base maître chargée : ${baseMaitreListe.length} produits regroupés multi-magasins.`);
+  } catch (e) {
+    console.error('Erreur lecture base_maitre.json:', e.message);
+  }
+}
+
 function chargerCatalogues() {
   const cheminPrincipal = path.join(__dirname, 'catalogue.json');
   const items = [];
+  catalogueBrut = {};
 
   if (fs.existsSync(cheminPrincipal)) {
     try {
-      const contenu = JSON.parse(fs.readFileSync(cheminPrincipal, 'utf8'));
-      extraireProduitsDepuisObjet(contenu, 'Autre', items);
+      catalogueBrut = JSON.parse(fs.readFileSync(cheminPrincipal, 'utf8'));
+      extraireProduitsDepuisObjet(catalogueBrut, 'Autre', items);
     } catch (e) {
       console.error('Erreur lecture catalogue.json:', e.message);
     }
   }
 
   if (items.length === 0) {
-    const fichiers = fs.readdirSync(__dirname).filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'package-lock.json');
+    const fichiers = fs.readdirSync(__dirname).filter(
+      f => f.endsWith('.json') && f !== 'package.json' && f !== 'package-lock.json' && f !== 'base_maitre.json'
+    );
     fichiers.forEach(fichier => {
       try {
         const contenu = JSON.parse(fs.readFileSync(path.join(__dirname, fichier), 'utf8'));
@@ -205,6 +279,8 @@ function chargerCatalogues() {
 
   const avecRayon = catalogueLocal.filter(i => i.familleRayon).length;
   console.log(`📦 Catalogue chargé : ${catalogueLocal.length} produits (dont ${avecRayon} classés par allée) + secours Fuse.js prêt.`);
+
+  chargerBaseMaitre();
 }
 
 // ==========================================
@@ -285,7 +361,7 @@ async function chercherSurFlipp(codePostal, requete) {
 }
 
 // ==========================================
-// 5. MOTEUR EXACT + SECOURS FLOU
+// 5. MOTEUR EXACT + BASE MAÎTRE + SECOURS FLOU
 // ==========================================
 function motEstPresent(texte, motsTitre, mot, modeFlou = false) {
   const variantes = obtenirVariantesMot(mot);
@@ -336,41 +412,61 @@ function formatCorrespond(titre, fmt) {
   return false;
 }
 
+function chercherDansBaseMaitre(reqNorm) {
+  if (baseMaitreListe.length === 0) return [];
+  const { motsTexte, motsFormat } = decouperRequete(reqNorm);
+  if (motsTexte.length === 0) return [];
+
+  const resultats = [];
+  for (const prod of baseMaitreListe) {
+    if (prod.nomNorm === reqNorm) {
+      resultats.push({ prod, score: 1000 });
+      continue;
+    }
+
+    const motsProd = prod.nomNorm.split(' ');
+    const tousMots = motsTexte.every(m => motEstPresent(prod.nomNorm, motsProd, m, false));
+    if (!tousMots) continue;
+
+    const formatsOk = motsFormat.every(f => formatCorrespond(prod.nomNorm, f));
+    if (motsFormat.length > 0 && !formatsOk) continue;
+
+    const score = 400 + (prod.nbMagasins * 25) + (motsFormat.length * 40);
+    resultats.push({ prod, score });
+  }
+
+  return resultats.sort((a, b) => b.score - a.score);
+}
+
 function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false) {
   const titre = item.titreNorm;
   const motsTitre = titre.split(' ');
   const { motsTexte, motsFormat } = decouperRequete(requeteNorm);
   if (motsTexte.length === 0) return -1;
 
-  // 1. FILTRE D'ALLÉE (RAYON)
   if (familleAttendue && item.familleRayon && item.familleRayon !== familleAttendue) {
     const compatibleBoisson = (familleAttendue === 'boissons' && item.familleRayon === 'garde_manger');
     if (!compatibleBoisson) return -1;
   }
 
-  // 2. Si l'utilisateur demande un poids en grammes (ex: 400g), rejeter les prix au 100g de comptoir
   if (motsFormat.some(f => f.endsWith('g')) && item.estAuPoids100g) {
     return -1;
   }
 
-  // 3. Si l'utilisateur demande un pourcentage (ex: 35%, 2%, 1%), il est obligatoire
   const pourcentages = motsFormat.filter(f => f.endsWith('%'));
   if (pourcentages.length > 0 && !pourcentages.every(p => titre.includes(p))) {
     return -1;
   }
 
-  // 4. Tous les mots principaux doivent correspondre
   const tousPresents = motsTexte.every(m => motEstPresent(titre, motsTitre, m, modeFlou));
   if (!tousPresents) return -1;
 
-  // Distinguer "pommes" (fruit) de "pommes de terre"
   if (motsTexte.includes('pomme') || motsTexte.includes('pommes')) {
     if (!motsTexte.includes('terre') && /\bpommes?\s+de\s+terre\b/.test(titre)) {
       return -1;
     }
   }
 
-  // 5. Nettoyer les préfixes de provenance / taxes / marques
   const titrePropre = titre
     .replace(/\b(?:prepare au quebec|prepare au canada|taxes en sus|nouveau)\b/g, ' ')
     .replace(/\s+/g, ' ')
@@ -474,6 +570,33 @@ app.get('/api/suggestions', (req, res) => {
   const groupes = new Map();
   const compteurFormats = new Map();
 
+  // 1. Priorité aux produits propres de base_maitre.json
+  const hitsMaitre = chercherDansBaseMaitre(qNorm);
+  for (const { prod } of hitsMaitre) {
+    const magsDispo = Object.values(prod.magasins).filter(
+      o => !magsAutorises || magsAutorises.has(o.magasin.toLowerCase())
+    );
+    if (magsDispo.length === 0) continue;
+
+    const prixMin = Math.min(...magsDispo.map(o => o.prix));
+    const cle = `maitre|${prod.id}`;
+    groupes.set(cle, {
+      texte: prod.nom_maitre.slice(0, 52),
+      image: prod.image || magsDispo.find(o => o.image)?.image || '',
+      magasins: new Set(magsDispo.map(o => o.magasin)),
+      prixMin,
+      estMaitre: true
+    });
+
+    const formatsTrouves = prod.nomNorm.match(/\b\d+(?:[.,]\d+)?(?:ml|l|g|kg|un)\b/g) || [];
+    formatsTrouves.forEach(f => {
+      if (!qNorm.includes(f)) {
+        compteurFormats.set(f, (compteurFormats.get(f) || 0) + 2);
+      }
+    });
+  }
+
+  // 2. Complément avec le catalogue normal
   const ajouterCandidats = (liste, modeFlou) => {
     liste.forEach(item => {
       if (magsAutorises && !magsAutorises.has(item.magasin.toLowerCase())) return;
@@ -494,7 +617,8 @@ app.get('/api/suggestions', (req, res) => {
           texte: titrePropre.slice(0, 52),
           image: item.image || '',
           magasins: new Set(),
-          prixMin: item.prix
+          prixMin: item.prix,
+          estMaitre: false
         });
       }
       const g = groupes.get(cle);
@@ -515,7 +639,7 @@ app.get('/api/suggestions', (req, res) => {
     .map(([f]) => f);
 
   const produits = Array.from(groupes.values())
-    .sort((a, b) => b.magasins.size - a.magasins.size || a.prixMin - b.prixMin)
+    .sort((a, b) => (b.estMaitre ? 1 : 0) - (a.estMaitre ? 1 : 0) || b.magasins.size - a.magasins.size || a.prixMin - b.prixMin)
     .slice(0, 8)
     .map(g => ({
       texte: g.texte,
@@ -547,6 +671,29 @@ app.post('/api/calculer', async (req, res) => {
     MAGASINS_PRINCIPAUX.forEach(m => { parMagasin[m] = []; });
     const dejaVus = new Set();
 
+    // 1. Injecte d'abord les correspondances de base_maitre.json (prioritaires)
+    const hitsMaitre = chercherDansBaseMaitre(reqNorm).slice(0, 3);
+    for (const { prod, score } of hitsMaitre) {
+      for (const offre of Object.values(prod.magasins)) {
+        if (exclureEnLigne && offre.titreNorm.includes('lufa')) continue;
+        const cleDedup = `${offre.magasin}|${offre.titreNorm}|${offre.prix}`;
+        if (dejaVus.has(cleDedup)) continue;
+        dejaVus.add(cleDedup);
+
+        parMagasin[offre.magasin].push({
+          titre: quantite > 1 ? `${quantite}x ${prod.nom_maitre}` : prod.nom_maitre,
+          prix: parseFloat((offre.prix * quantite).toFixed(2)),
+          prixUnitaire: offre.prixUnitaire,
+          type: offre.type,
+          magasin: offre.magasin,
+          image: offre.image || prod.image,
+          valideJusqua: '',
+          score: score + (offre.type === 'SPÉCIAL' ? 15 : 0)
+        });
+      }
+    }
+
+    // 2. Complète avec Flipp + catalogueLocal
     const traiterListe = (liste, modeFlou) => {
       liste.forEach(item => {
         if (!MAGASINS_PRINCIPAUX.includes(item.magasin)) return;
