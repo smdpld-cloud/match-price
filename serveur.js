@@ -192,7 +192,6 @@ function chargerBaseMaitre() {
         const mag = normaliserMagasin(magBrut);
         if (!MAGASINS_PRINCIPAUX.includes(mag)) continue;
 
-        // Rafraîchit le prix depuis catalogue.json s'il existe encore (pour suivre nuit.js)
         const offreFraiche = info.cle_catalogue && catalogueBrut[info.cle_catalogue]?.offres?.[mag];
         const prix = Number(offreFraiche?.prix ?? info.prix);
         if (!prix || isNaN(prix) || prix <= 0) continue;
@@ -431,7 +430,7 @@ function chercherDansBaseMaitre(reqNorm) {
     const formatsOk = motsFormat.every(f => formatCorrespond(prod.nomNorm, f));
     if (motsFormat.length > 0 && !formatsOk) continue;
 
-    const score = 400 + (prod.nbMagasins * 25) + (motsFormat.length * 40);
+    const score = 180;
     resultats.push({ prod, score });
   }
 
@@ -490,7 +489,7 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
     'croustille', 'chip', 'sauce', 'soupe', 'jus', 'boisson', 'yogourt', 'gateau',
     'muffin', 'tarte', 'pizza', 'pate', 'riz', 'mais', 'puree', 'nourriture', 'burger',
     'courge', 'boulette', 'carre', 'salade', 'plat', 'accompagnement', 'sidekick',
-    'carbonara', 'sucette', 'bonbon', 'feve'
+    'carbonara', 'sucette', 'bonbon', 'feve', 'oeuf', 'cereale', 'rehausseur', 'miette', 'saucisson'
   ]);
 
   const motsRequeteSing = new Set(motsTexte.map(m => m.replace(/s$/, '')));
@@ -671,7 +670,7 @@ app.post('/api/calculer', async (req, res) => {
     MAGASINS_PRINCIPAUX.forEach(m => { parMagasin[m] = []; });
     const dejaVus = new Set();
 
-    // 1. Injecte d'abord les correspondances de base_maitre.json (prioritaires)
+    // 1. Injecte d'abord les correspondances de base_maitre.json
     const hitsMaitre = chercherDansBaseMaitre(reqNorm).slice(0, 3);
     for (const { prod, score } of hitsMaitre) {
       for (const offre of Object.values(prod.magasins)) {
@@ -729,21 +728,22 @@ app.post('/api/calculer', async (req, res) => {
     const optionsGlobales = [];
     const indexChoixMagasin = {};
 
+    const trierParPrix = (a, b) => {
+      const aExact = a.score >= 900 ? 1 : 0;
+      const bExact = b.score >= 900 ? 1 : 0;
+      if (aExact !== bExact) return bExact - aExact;
+      return a.prix - b.prix;
+    };
+
     MAGASINS_PRINCIPAUX.forEach(mag => {
-      parMagasin[mag].sort((a, b) => {
-        if (Math.abs(b.score - a.score) >= 30) return b.score - a.score;
-        return a.prix - b.prix;
-      });
+      parMagasin[mag].sort(trierParPrix);
       parMagasin[mag] = parMagasin[mag].slice(0, 5);
       indexChoixMagasin[mag] = 0;
 
       parMagasin[mag].forEach(opt => optionsGlobales.push(opt));
     });
 
-    optionsGlobales.sort((a, b) => {
-      if (Math.abs(b.score - a.score) >= 30) return b.score - a.score;
-      return a.prix - b.prix;
-    });
+    optionsGlobales.sort(trierParPrix);
 
     details.push({
       article: articleBrut,
