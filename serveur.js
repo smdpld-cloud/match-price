@@ -660,6 +660,7 @@ app.get('/api/suggestions', (req, res) => {
     .map(([f]) => f);
 
   const produits = Array.from(groupes.values())
+    .filter(g => g.magasins.size >= 2)
     .sort((a, b) => (b.estMaitre ? 1 : 0) - (a.estMaitre ? 1 : 0) || b.magasins.size - a.magasins.size || a.prixMin - b.prixMin)
     .slice(0, 8)
     .map(g => ({
