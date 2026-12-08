@@ -460,8 +460,23 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
   const tousPresents = motsTexte.every(m => motEstPresent(titre, motsTitre, m, modeFlou));
   if (!tousPresents) return -1;
 
+  // Distinguer "pommes" (fruit) de "pommes de terre"
   if (motsTexte.includes('pomme') || motsTexte.includes('pommes')) {
     if (!motsTexte.includes('terre') && /\bpommes?\s+de\s+terre\b/.test(titre)) {
+      return -1;
+    }
+  }
+
+  // Distinguer "beurre" de beurre d'arachide / Reese / amande / noisette
+  if (motsTexte.includes('beurre') && !motsTexte.some(m => /(arachide|peanut|amande|noisette|reese)/.test(m))) {
+    if (/\b(arachide|arachides|peanut|reese|amande|amandes|noisette|noisettes|cacao|karite)\b/.test(titre)) {
+      return -1;
+    }
+  }
+
+  // Distinguer "bacon" des miettes de bacon / saucisson / trempette
+  if (motsTexte.includes('bacon') && !motsTexte.some(m => /(miette|morceau|trempette)/.test(m))) {
+    if (/\b(miette|miettes|morceaux|trempette|saucisson)\b/.test(titre)) {
       return -1;
     }
   }
@@ -489,7 +504,8 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
     'croustille', 'chip', 'sauce', 'soupe', 'jus', 'boisson', 'yogourt', 'gateau',
     'muffin', 'tarte', 'pizza', 'pate', 'riz', 'mais', 'puree', 'nourriture', 'burger',
     'courge', 'boulette', 'carre', 'salade', 'plat', 'accompagnement', 'sidekick',
-    'carbonara', 'sucette', 'bonbon', 'feve', 'oeuf', 'cereale', 'rehausseur', 'miette', 'saucisson'
+    'carbonara', 'sucette', 'bonbon', 'feve', 'oeuf', 'cereale', 'rehausseur', 'miette',
+    'saucisson', 'barre', 'chocolat', 'creme'
   ]);
 
   const motsRequeteSing = new Set(motsTexte.map(m => m.replace(/s$/, '')));
@@ -501,6 +517,12 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
     });
 
   if (precedeParAutreAliment) {
+    return -1;
+  }
+
+  // Rejeter si le mot principal est juste une saveur/ingrédient ("aux biscuits", "au bacon", "au beurre")
+  const estSaveurOuIngredient = motsTexte.length === 1 && new RegExp(`\\b(au|aux|a la|saveur|gout)\\s+${motClePrincipal}s?\\b`).test(titre);
+  if (estSaveurOuIngredient) {
     return -1;
   }
 
@@ -732,6 +754,11 @@ app.post('/api/calculer', async (req, res) => {
       const aExact = a.score >= 900 ? 1 : 0;
       const bExact = b.score >= 900 ? 1 : 0;
       if (aExact !== bExact) return bExact - aExact;
+
+      const aPertinent = a.score >= 150 ? 1 : 0;
+      const bPertinent = b.score >= 150 ? 1 : 0;
+      if (aPertinent !== bPertinent) return bPertinent - aPertinent;
+
       return a.prix - b.prix;
     };
 
