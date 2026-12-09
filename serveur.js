@@ -16,7 +16,7 @@ const SYNONYMES_PHRASES = [
   [/\bpates?\s+a\s+dents?\b/g, 'dentifrice'],
   [/\b(?:ceasar|caesar)\b/g, 'cesar'],
   [/\bbeurre\s+de\s+peanuts?\b/g, 'beurre arachide'],
-  [/\bpapier\s+(?:de\s+toilette|cul)\b/g, 'papier hygienique'],
+  [/\bpapier\s+(?:de\s+toilette|cul|de\s+bain|salle\s+de\s+bain)\b/g, 'papier hygienique'],
   [/\bpatates?\b/g, 'pommes de terre']
 ];
 
@@ -411,6 +411,52 @@ function formatCorrespond(titre, fmt) {
   return false;
 }
 
+function estFauxPositifConnu(titre, motsTexte) {
+  // Distinguer "pommes" (fruit) de "pommes de terre"
+  if (motsTexte.includes('pomme') || motsTexte.includes('pommes')) {
+    if (!motsTexte.includes('terre') && /\bpommes?\s+de\s+terre\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  // Distinguer "beurre" de beurre d'arachide / Reese / amande / noisette
+  if (motsTexte.includes('beurre') && !motsTexte.some(m => /(arachide|peanut|amande|noisette|reese)/.test(m))) {
+    if (/\b(arachide|arachides|peanut|reese|amande|amandes|noisette|noisettes|cacao|karite)\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  // Distinguer "bacon" des miettes de bacon / saucisson / trempette
+  if (motsTexte.includes('bacon') && !motsTexte.some(m => /(miette|morceau|trempette)/.test(m))) {
+    if (/\b(miette|miettes|morceaux|trempette|saucisson)\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  // Distinguer "poulet" du simili-poulet
+  if (motsTexte.includes('poulet') && !motsTexte.includes('simili')) {
+    if (/\bsimili\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  // Distinguer "pates" (alimentaires) de pâte de tomate / pâte à tarte / pâte à pizza
+  if ((motsTexte.includes('pate') || motsTexte.includes('pates')) && !motsTexte.some(m => /(tomate|tarte|pizza|feuilletee)/.test(m))) {
+    if (/\bpates?\s+(?:de\s+|a\s+)?(tomates?|tarte|pizza|feuilletee|dents?)\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  // Distinguer "cafe" de crème à café / blanchisseur / filtres
+  if (motsTexte.includes('cafe') && !motsTexte.some(m => /(creme|blanchisseur|colorant|filtre|filtres)/.test(m))) {
+    if (/\b(creme|blanchisseur|colorant|filtre|filtres)\b/.test(titre)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function chercherDansBaseMaitre(reqNorm) {
   if (baseMaitreListe.length === 0) return [];
   const { motsTexte, motsFormat } = decouperRequete(reqNorm);
@@ -418,6 +464,8 @@ function chercherDansBaseMaitre(reqNorm) {
 
   const resultats = [];
   for (const prod of baseMaitreListe) {
+    if (estFauxPositifConnu(prod.nomNorm, motsTexte)) continue;
+
     if (prod.nomNorm === reqNorm) {
       resultats.push({ prod, score: 1000 });
       continue;
@@ -460,25 +508,8 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
   const tousPresents = motsTexte.every(m => motEstPresent(titre, motsTitre, m, modeFlou));
   if (!tousPresents) return -1;
 
-  // Distinguer "pommes" (fruit) de "pommes de terre"
-  if (motsTexte.includes('pomme') || motsTexte.includes('pommes')) {
-    if (!motsTexte.includes('terre') && /\bpommes?\s+de\s+terre\b/.test(titre)) {
-      return -1;
-    }
-  }
-
-  // Distinguer "beurre" de beurre d'arachide / Reese / amande / noisette
-  if (motsTexte.includes('beurre') && !motsTexte.some(m => /(arachide|peanut|amande|noisette|reese)/.test(m))) {
-    if (/\b(arachide|arachides|peanut|reese|amande|amandes|noisette|noisettes|cacao|karite)\b/.test(titre)) {
-      return -1;
-    }
-  }
-
-  // Distinguer "bacon" des miettes de bacon / saucisson / trempette
-  if (motsTexte.includes('bacon') && !motsTexte.some(m => /(miette|morceau|trempette)/.test(m))) {
-    if (/\b(miette|miettes|morceaux|trempette|saucisson)\b/.test(titre)) {
-      return -1;
-    }
+  if (estFauxPositifConnu(titre, motsTexte)) {
+    return -1;
   }
 
   const titrePropre = titre
@@ -505,7 +536,7 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
     'muffin', 'tarte', 'pizza', 'pate', 'riz', 'mais', 'puree', 'nourriture', 'burger',
     'courge', 'boulette', 'carre', 'salade', 'plat', 'accompagnement', 'sidekick',
     'carbonara', 'sucette', 'bonbon', 'feve', 'oeuf', 'cereale', 'rehausseur', 'miette',
-    'saucisson', 'barre', 'chocolat', 'creme'
+    'saucisson', 'barre', 'chocolat', 'creme', 'simili', 'blanchisseur', 'colorant', 'filtre'
   ]);
 
   const motsRequeteSing = new Set(motsTexte.map(m => m.replace(/s$/, '')));
@@ -520,8 +551,8 @@ function evaluerPertinence(item, requeteNorm, familleAttendue, modeFlou = false)
     return -1;
   }
 
-  // Rejeter si le mot principal est juste une saveur/ingrédient ("aux biscuits", "au bacon", "au beurre")
-  const estSaveurOuIngredient = motsTexte.length === 1 && new RegExp(`\\b(au|aux|a la|saveur|gout)\\s+${motClePrincipal}s?\\b`).test(titre);
+  // Rejeter si le mot principal est juste une saveur/ingrédient ("aux biscuits", "au bacon", "au beurre", "a cafe")
+  const estSaveurOuIngredient = motsTexte.length === 1 && new RegExp(`\\b(au|aux|a la|a|saveur|gout)\\s+${motClePrincipal}s?\\b`).test(titre);
   if (estSaveurOuIngredient) {
     return -1;
   }
