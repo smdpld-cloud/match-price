@@ -65,10 +65,13 @@ function nettoyerCatalogue() {
 
   nettoyerCatalogue();
 
+  console.log('\n🧠 Reconstruction de la base maître locale...');
+  executerCommande('node regrouper_ia.js --local', true);
+
   // Envoi automatique sur GitHub -> Render redéploie le site pour les clients
   console.log('\n☁️ Envoi du catalogue à jour vers GitHub / Render...');
   const dateJour = new Date().toISOString().split('T')[0];
-  executerCommande('git add catalogue.json', true);
+  executerCommande('git add catalogue.json base_maitre.json', true);
   executerCommande(`git commit -m "Mise a jour automatique nuit ${dateJour}"`, true);
   executerCommande('git push', true);
 

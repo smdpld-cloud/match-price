@@ -77,12 +77,12 @@ async function lireProduitsPage(page) {
   return await page.evaluate(() => {
     const cartesVues = new Set();
     const liste = [];
-    const ancres = Array.from(document.querySelectorAll('a[href*=".product."], a[href*="/p/"], button'));
+    const ancres = Array.from(document.querySelectorAll('a[href*=".product."], a[href*="/p/"], a[href*="/products/"], button'));
 
     for (const el of ancres) {
       const txtEl = (el.innerText || '').trim();
       const href = el.getAttribute('href') || '';
-      if (!/ajouter au panier|add to cart|ajouter|comparer/i.test(txtEl) && !href.includes('.product.') && !href.includes('/p/')) {
+      if (!/ajouter au panier|add to cart|ajouter|comparer/i.test(txtEl) && !href.includes('.product.') && !href.includes('/p/') && !href.includes('/products/')) {
         continue;
       }
 
@@ -112,7 +112,8 @@ async function lireProduitsPage(page) {
 
       const ligneEtait = lignes.find(l => /était\s*\d+[.,]\d{2}\s*\$/i.test(l)) || '';
 
-      const liensTitres = Array.from(carte.querySelectorAll('a[href]'))
+      const liens = Array.from(carte.querySelectorAll('a[href]'));
+      const liensTitres = liens
         .map(a => (a.innerText || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim())
         .filter(t => t.length > 5 && !/comparer|livraison|entrepôt|ajouter|en ligne|voir|étoile/i.test(t) && !/^\d+[.,]\d{2}\s*\$/.test(t));
 
@@ -123,14 +124,36 @@ async function lireProduitsPage(page) {
       ) || '';
 
       if (!nomComplet) continue;
-      const img = carte.querySelector('img')?.src || '';
+
+      // Extraction du SKU Costco (Costco.ca ou SameDay)
+      let sku = '';
+      for (const a of liens) {
+        const h = a.getAttribute('href') || '';
+        const m = h.match(/\.product\.(\d+)|\/p\/([a-z0-9_-]+)|\/products\/(\d+)/i);
+        if (m) {
+          sku = m[1] || m[2] || m[3] || '';
+          break;
+        }
+      }
+
+      // Vraie photo du produit (ignore les icônes .svg)
+      let image = '';
+      const imgs = Array.from(carte.querySelectorAll('img'));
+      for (const imgEl of imgs) {
+        const url = imgEl.src || imgEl.getAttribute('data-src') || '';
+        if (url.startsWith('http') && !/icon|badge|\.svg(\?|$)/i.test(url)) {
+          image = url;
+          break;
+        }
+      }
 
       liste.push({
+        sku,
         nomComplet,
         prixActuelTxt,
         prixRegTxt: ligneEtait,
         enSpecial: Boolean(ligneEtait) || /économie|rabais|après/i.test(carte.innerText || ''),
-        image: img.startsWith('http') ? img : ''
+        image
       });
     }
     return liste;
@@ -197,13 +220,15 @@ async function lireProduitsPage(page) {
           if (!prix || prix < 1.50 || prix > 250) continue;
 
           const cle = p.nomComplet.toLowerCase();
-          if (vusDansRecherche.has(cle)) continue;
-          vusDansRecherche.add(cle);
+          const cleVu = p.sku || cle;
+          if (vusDansRecherche.has(cleVu)) continue;
+          vusDansRecherche.add(cleVu);
 
           const prixReg = nettoyerPrix(p.prixRegTxt);
           if (!catalogue[cle]) catalogue[cle] = { offres: {} };
           catalogue[cle].offres['Costco'] = {
             nom: p.nomComplet,
+            sku: p.sku || '',
             prix,
             prixRegulier: prixReg || prix,
             enSpecial: p.enSpecial,
@@ -257,6 +282,7 @@ async function lireProduitsPage(page) {
         if (!catalogue[cle]) catalogue[cle] = { offres: {} };
         catalogue[cle].offres['Costco'] = {
           nom: p.nomComplet,
+          sku: p.sku || '',
           prix,
           prixRegulier: prixReg || prix,
           enSpecial: p.enSpecial,

@@ -1,0 +1,458 @@
+{
+  "IGA": [
+    {
+      "nom": "Kraft Beurre d’arachide crémeux 1 kg",
+      "prix": 5.97,
+      "unit": "0,60 $ par 100 g"
+    },
+    {
+      "nom": "Compliments Boeuf pour fondue chinoise 300 g",
+      "prix": 9.99,
+      "unit": "(3,33 $ par 100 g)"
+    },
+    {
+      "nom": "St-Méthode Pain grains quinoa 550 g",
+      "prix": 2.5,
+      "unit": "0,96 $ par 100 g"
+    },
+    {
+      "nom": "Yoplait Yop 1.5 % Yogourt à boire à la fraise 200 ml (bouteilles)",
+      "prix": 0.88,
+      "unit": "0,44 $ par 100 ml"
+    },
+    {
+      "nom": "St-Hubert Soupe au poulet et nouilles 540 ml",
+      "prix": 3.99,
+      "unit": "0,74 $ par 100 ml"
+    },
+    {
+      "nom": "Healthy Choice Gourmet Steamers Dîner surgelé de poulet sucré au sésame 292 g",
+      "prix": 6.49,
+      "unit": "2,22 $ par 100 g"
+    },
+    {
+      "nom": "Gen V Boston Laitue Vivante 1 un",
+      "prix": 2.99,
+      "unit": "(2,99 $ par article)",
+      "rayon": "produits-du-québec / produits-du-québec-fruits-et-légumes-frais"
+    },
+    {
+      "nom": "Villaggio Pain blanc Classico tranché épais 675 g",
+      "prix": 3.99,
+      "unit": "0,59 $ par 100 g"
+    },
+    {
+      "nom": "Lovo Œufs blancs gros 18 un",
+      "prix": 5.49,
+      "unit": "0,31 $ par article"
+    },
+    {
+      "nom": "Earth’s Own Boisson à l’avoine barista sans produits laitiers 946 ml",
+      "prix": 4.99,
+      "unit": "0,53 $ par 100 ml"
+    },
+    {
+      "nom": "Poulet entier 1 un",
+      "prix": 14,
+      "unit": "(14,00 $ par article)"
+    },
+    {
+      "nom": "Compliments Bouillon de poulet à faible teneur en sodium 900 ml",
+      "prix": 1.99,
+      "unit": "0,22 $ par 100 ml"
+    }
+  ],
+  "Super C": [
+    {
+      "nom": "MAPLE LEAF Flocons de poulet 156 g",
+      "prix": 3.79,
+      "unit": "2,43 $ /100g",
+      "rayon": "garde-manger"
+    },
+    {
+      "nom": "Kraft Beurre d'arachide croquant 1 kg",
+      "prix": 6.49,
+      "unit": "0,65 $ /100g"
+    },
+    {
+      "nom": "Plaisirs Gastronomiques Pâté au poulet 585 g",
+      "prix": 9.49,
+      "unit": "1,62 $ /100g"
+    },
+    {
+      "nom": "Brookside Amandes enrobées de chocolat au lait 210 g",
+      "prix": 6.99,
+      "unit": "3,33 $ /100g"
+    },
+    {
+      "nom": "LANCIA Nouilles aux oeufs larges 375 g",
+      "prix": 3.99,
+      "unit": "1,06 $ /100g",
+      "rayon": "garde-manger"
+    },
+    {
+      "nom": "PLAISIRS GASTRONOMIQUES Gratin de poulet 715 g",
+      "prix": 13.49,
+      "unit": "1,89 $ /100g",
+      "rayon": "produits-surgeles"
+    },
+    {
+      "nom": "Nuts to You Nut Butter Beurre de noisettes crémeux 365 g",
+      "prix": 12.99,
+      "unit": "3,56 $ /100g"
+    },
+    {
+      "nom": "NATREL Lait 2 %, Finement Filtré 2 L",
+      "prix": 4.99,
+      "unit": "0,25 $ /100ml"
+    },
+    {
+      "nom": "Sun-Maid Pain aux raisins marbré à la cannelle 450 g",
+      "prix": 5.69,
+      "unit": "1,26 $ /100g"
+    },
+    {
+      "nom": "Mr. Noodles Nouilles instantanées à saveur de bœuf 85 g",
+      "prix": 0.49,
+      "unit": "0,58 $ /100g"
+    },
+    {
+      "nom": "Crave Pommes de terre garnies au fromage avec bœuf Angus et bacon surgelées 284 g",
+      "prix": 4.99,
+      "unit": "1,76 $ /100g"
+    },
+    {
+      "nom": "Kraft Beurre d'arachide crémeux 500 g",
+      "prix": 3.99,
+      "unit": "0,80 $ /100g"
+    }
+  ],
+  "Metro": [
+    {
+      "nom": "MAPLE LEAF Flocons de poulet 156 g",
+      "prix": 4.69,
+      "unit": "3,01 $ /100g",
+      "rayon": "garde-manger"
+    },
+    {
+      "nom": "DUBRETON Bacon sans sucre biologique 250 g",
+      "prix": 12.49,
+      "unit": "5,00 $ /100g",
+      "rayon": "viandes-et-volailles"
+    },
+    {
+      "nom": "LANCIA Nouilles aux oeufs larges 375 g",
+      "prix": 4.49,
+      "unit": "1,20 $ /100g",
+      "rayon": "garde-manger"
+    },
+    {
+      "nom": "Plaisirs Gastronomiques Gratin de poulet 715 g",
+      "prix": 13.99,
+      "unit": "1,96 $ /100g"
+    },
+    {
+      "nom": "Natrel Lait 2 %, Finement Filtré 2 L",
+      "prix": 4.99,
+      "unit": "0,25 $ /100ml"
+    },
+    {
+      "nom": "Crave Pommes de terre garnies au fromage avec bœuf Angus et bacon surgelées 284 g",
+      "prix": 5.79,
+      "unit": "2,04 $ /100g"
+    },
+    {
+      "nom": "Lactantia Beurre à l'ail et aux herbes de Provence 125 g",
+      "prix": 3.49,
+      "unit": "2,79 $ /100g"
+    },
+    {
+      "nom": "Crave Bœuf Angus au barbecue fumé surgelé 283 g",
+      "prix": 5.79,
+      "unit": "2,05 $ /100g"
+    },
+    {
+      "nom": "Selection Gros œufs 12 un",
+      "prix": 4.17,
+      "unit": "0,35 $ /un."
+    },
+    {
+      "nom": "Laitue iceberg Vendue individuellement",
+      "prix": 3.69,
+      "unit": "3,69 $ /un.",
+      "rayon": "fruits-et-legumes"
+    },
+    {
+      "nom": "GEN V Laitues Boston 2 un",
+      "prix": 4.99,
+      "unit": "4,99 $ /un.",
+      "rayon": "fruits-et-legumes"
+    },
+    {
+      "nom": "Selection Beurre salé 454 g",
+      "prix": 6.49,
+      "unit": "1,43 $ /100g"
+    }
+  ],
+  "Walmart": [
+    {
+      "nom": "Laitue Iceberg vendue individuellement",
+      "prix": 3.44,
+      "unit": "",
+      "rayon": "fruits-legumes-frais"
+    },
+    {
+      "nom": "Laitue iceberg biologique",
+      "prix": 4.93,
+      "unit": "",
+      "rayon": "fruits-legumes-frais"
+    },
+    {
+      "nom": "Laitue iceberg déchiquetée Mon marché fraîcheur 227 g",
+      "prix": 2.97,
+      "unit": ""
+    },
+    {
+      "nom": "Coeurs de laitue romaine, biologique Paq. de 3",
+      "prix": 7.47,
+      "unit": ""
+    },
+    {
+      "nom": "Salade de de patates et œufs Massibec",
+      "prix": 4.96,
+      "unit": ""
+    },
+    {
+      "nom": "PB&J sans pain Pomme Cannelle Pack de 4",
+      "prix": 7.97,
+      "unit": ""
+    },
+    {
+      "nom": "Natrel Plus Lait Protéiné 3.25 %",
+      "prix": 6.98,
+      "unit": ""
+    },
+    {
+      "nom": "Natrel Lait 2 % Finement Filtré",
+      "prix": 8.37,
+      "unit": ""
+    },
+    {
+      "nom": "Fairlife Lait 2 % Partiellement Écrémé Bouteille, 1.5 Litres",
+      "prix": 7.98,
+      "unit": ""
+    },
+    {
+      "nom": "Fairlife Lait au Chocolat 2 % Bouteille, 1.5 Litres",
+      "prix": 7.98,
+      "unit": ""
+    },
+    {
+      "nom": "Québon Lait Partiellement Écrémé 1 %",
+      "prix": 7.78,
+      "unit": ""
+    },
+    {
+      "nom": "Beurre végétal sans Produits Laitiers Becel Salé 454g",
+      "prix": 4.48,
+      "unit": ""
+    }
+  ],
+  "Maxi": [
+    {
+      "nom": "Laitue iceberg",
+      "prix": 3.99,
+      "unit": "3,99 $/1ch"
+    },
+    {
+      "nom": "Laitue romaine",
+      "prix": 3.79,
+      "unit": "3,79 $/1ch"
+    },
+    {
+      "nom": "Laitue feuille verte",
+      "prix": 3.79,
+      "unit": "3,79 $/1ch"
+    },
+    {
+      "nom": "Laitue beurre, Délice Boston",
+      "prix": 4.99,
+      "unit": "4,42 $/100g"
+    },
+    {
+      "nom": "sale: , formerly: Poitrine de poulet désossée et sans peau",
+      "prix": 16.84,
+      "unit": "14,31 $/1kg 6"
+    },
+    {
+      "nom": "Préparé au Québec Préparé au Québec Nutrilait",
+      "prix": 8.53,
+      "unit": "0,21 $/100ml"
+    },
+    {
+      "nom": "Sans Nom Lot de 12 œufs de calibre gros",
+      "prix": 4.17,
+      "unit": "0,35 $/1ch"
+    },
+    {
+      "nom": "Sans Nom Œufs, calibre gros",
+      "prix": 10.19,
+      "unit": "0,34 $/1ch"
+    },
+    {
+      "nom": "PC Menu Bleu Lot de 12 œufs blancs de calibre gros pondus en liberté Menu Bleu",
+      "prix": 7.49,
+      "unit": "0,62 $/1ch"
+    },
+    {
+      "nom": "Les Fermes Burnbrae Naturoeuf Oeufs Omega Plus, Ea",
+      "prix": 7.19,
+      "unit": "0,60 $/1ch"
+    },
+    {
+      "nom": "PC Menu Bleu Œufs oméga-3 pondus en liberté cuits durs écalés",
+      "prix": 5.5,
+      "unit": "2,08 $/100g"
+    },
+    {
+      "nom": "Yoplait YOP Yogourt à Boire 1.5% M.G. Fraise-Banane, Fraise, Bleuet, Framboise 12un",
+      "prix": 11,
+      "unit": "0,46 $/100ml"
+    }
+  ],
+  "Provigo": [
+    {
+      "nom": "QUÉBON Préparé au Québec QUÉBON Lait 1 % 1 l, 0,22 $/100ml 1 l, 0,22 $/100ml",
+      "prix": 2.23,
+      "unit": "1 l, 0,22 $/100ml"
+    },
+    {
+      "nom": "Les Fermes Burnbrae Les Fermes Burnbrae Naturoeuf Oeufs Omega Plus, Ea 12 ea, 0,60 $/1ch 12 ea, 0,60 $/1ch",
+      "prix": 7.19,
+      "unit": "12 ea, 0,60 $/1ch"
+    },
+    {
+      "nom": "QUÉBON Préparé au Québec QUÉBON Lait homogénéisé 3.25% M.F. 2 l, 0,24 $/100ml 2 l, 0,24 $/100ml",
+      "prix": 4.8,
+      "unit": "2 l, 0,24 $/100ml"
+    },
+    {
+      "nom": "Purefilter Préparé au Québec Purefilter Purfiltre. lait partiellement écrémé 2 % 1 l, 0,40 $/100ml 1 l, 0,40 $/100ml",
+      "prix": 3.95,
+      "unit": "1 l, 0,40 $/100ml"
+    },
+    {
+      "nom": "Natrel Préparé au Québec Natrel Lait au chocolat 1 % 6x200.0 ml, 0,56 $/100ml 6x200.0 ml, 0,56 $/100ml",
+      "prix": 6.75,
+      "unit": "6x200.0 ml, 0,56 $/100ml"
+    },
+    {
+      "nom": "QUÉBON Préparé au Québec QUÉBON Lait aux fraises 1% (473 mL) 473 ml, 0,51 $/100ml 473 ml, 0,51 $/100ml",
+      "prix": 2.39,
+      "unit": "473 ml, 0,51 $/100ml"
+    },
+    {
+      "nom": "QUÉBON Préparé au Québec QUÉBON Lait 0% sans gras écrémé (2L) 2 l, 0,21 $/100ml 2 l, 0,21 $/100ml",
+      "prix": 4.25,
+      "unit": "2 l, 0,21 $/100ml"
+    },
+    {
+      "nom": "Mon Lait Préparé au Québec Mon Lait Lait 2 % M.G. 1 l, 0,23 $/100ml 1 l, 0,23 $/100ml",
+      "prix": 2.26,
+      "unit": "1 l, 0,23 $/100ml"
+    },
+    {
+      "nom": "La Cage Poulet lollipop bbq 550 g",
+      "prix": 16.5,
+      "unit": "3,00 $/100g",
+      "rayon": "viande"
+    },
+    {
+      "nom": "le Choix du Président Laitue vivante Boston, 1 paquet 1 ea, 4,50 $/1ch",
+      "prix": 4.5,
+      "unit": "1 ea, 4,50 $/1ch"
+    },
+    {
+      "nom": "Laitue iceberg 1 ea, 6,00 $/1ch",
+      "prix": 6,
+      "unit": "1 ea, 6,00 $/1ch"
+    },
+    {
+      "nom": "Laitue romaine 1 ea, 4,50 $/1ch",
+      "prix": 4.5,
+      "unit": "1 ea, 4,50 $/1ch"
+    }
+  ],
+  "Costco": [
+    {
+      "nom": "Chocovia - Casse-noisettes au beurre de cookie, 630 g",
+      "prix": 22.99,
+      "unit": "",
+      "rayon": "beurre"
+    },
+    {
+      "nom": "Cookie Pal - Biscuits pour chiens pain d'épice biologique, 1.13 kg",
+      "prix": 22.99,
+      "unit": ""
+    },
+    {
+      "nom": "Nutribites - Foie De Boeuf Lyophilise 600 g (21,1 oz.)",
+      "prix": 18.99,
+      "unit": "",
+      "rayon": "boeuf"
+    },
+    {
+      "nom": "Bully Bunches - Bâtonnets de boeuf géants premium de 6 po.pour chiens, paquet de 16",
+      "prix": 64.99,
+      "unit": "",
+      "rayon": "boeuf"
+    },
+    {
+      "nom": "Momcozy Soutien-gorge d' allaitement sans coutures avec bande en gel, paquet de 2",
+      "prix": 59.99,
+      "unit": ""
+    },
+    {
+      "nom": "Revolution Nutrition - riche en petit-lait protéines en poudre de saveurs assorties, 2 x 2.27 kg",
+      "prix": 119.99,
+      "unit": "",
+      "rayon": "proteine"
+    },
+    {
+      "nom": "Ferrero Rocher - Chocolat au lait fin et aux noisettes, 600 g",
+      "prix": 21.49,
+      "unit": "",
+      "rayon": "chocolat"
+    },
+    {
+      "nom": "Echelon Foods - Dinde Turducken bardée de bacon avec farce à la saucisse italienne 3 kg (6,6 lb)",
+      "prix": 149.99,
+      "unit": "",
+      "rayon": "saucisses"
+    },
+    {
+      "nom": "Cedar Bay - Homard nu avec pièces de beurre aromatisé",
+      "prix": 239.99,
+      "unit": "",
+      "rayon": "surgeles"
+    },
+    {
+      "nom": "Kirkland Signature – Nourriture pour chien adulte poulet, riz et légumes, 11,3 kg (25 lb.)",
+      "prix": 47.99,
+      "unit": "",
+      "rayon": "poulet"
+    },
+    {
+      "nom": "Balto Bites - Friandises lyophilisées coeurs de poulet pour chiens et chats, 4 x 55 g",
+      "prix": 49.99,
+      "unit": "",
+      "rayon": "poulet"
+    },
+    {
+      "nom": "Dog Delights - bâtonnets de poulet pour chien 1,25 kg (2,7 lb.)",
+      "prix": 24.99,
+      "unit": "",
+      "rayon": "poulet"
+    }
+  ]
+}

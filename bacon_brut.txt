@@ -1,0 +1,189 @@
+[0] IGA | Olymel Bacon régulier 375 g | 5.77 $
+[1] IGA | Mikes Pizza au pepperoni et bacon avec croûte farcie congelée 840 g | 6.79 $
+[2] IGA | La Fernandière Saucisse bacon et cheddar 375 g | 5.49 $
+[3] IGA | Olymel Bacon 33% moins de sel 375 g | 7.99 $
+[4] IGA | Maple Lodge Farms Poulet genre bacon originale 375 g | 5.99 $
+[5] IGA | Olymel Bacon à l'érablé 375 g | 5.77 $
+[6] IGA | DuBreton Bacon forêt noire rustique 250 g | 7.99 $
+[7] IGA | Dubreton Bacon sans sucre biologique 250 g | 10.99 $
+[8] Metro | DUBRETON Bacon sans sucre biologique 250 g | 12.49 $
+[9] IGA | Compliments Bâtonnets de cheddar au bacon surgelés 325 g | 7.99 $
+[10] IGA | Hormel Bacon vrai en brisures 100 g | 6.99 $
+[11] IGA | duBreton Bacon biologique 250 g | 11.99 $
+[12] IGA | Les Prêts-à-cuire du Boucher Tournedos de poulet bardé de bacon | 12.66 $
+[13] IGA | Stefano Faita Pizza aux champignons et au bacon 400 g | 6.99 $
+[14] IGA | Resto Pizz Pizza tout garnie avec bacon 12 pouces congelée 850 g | 9.49 $
+[15] IGA | Olivieri Gnocchi à poêler au cheddar et bacon 520 g | 9.99 $
+[16] IGA | Dr. Oetker Giuseppe Pizza carré au pepperoni et bacon congelée 600 g | 6.99 $
+[17] IGA | Old Dutch Croustilles saveur de bacon croquant 220 g | 3.49 $
+[18] IGA | Heinz Sauce style mayonnaise bacon fumé 340 ml | 4.99 $
+[19] IGA | RICARDO Gratin de pommes de terre au bacon et au cheddar 450 g | 12.49 $
+[20] IGA | Panache Pétoncles enrobés de bacon 250 g | 16.99 $
+[21] IGA | Betty Crocker Pommes de terre en tranches cheddar et bacon 148 g | 3.29 $
+[22] IGA | Firebarns Sauce Piquante fumée bacon 200 ml | 6.29 $
+[23] IGA | Resto Pizz Pizza au fromage et bacon 690 g | 9.49 $
+[24] IGA | Maple Leaf Bacon original naturel 375 g | 7.99 $
+[25] IGA | Schneiders Bacon fumé au hickory coupe classique 375 g | 8.79 $
+[26] IGA | Crave Œufs brouillés au bacon avec fromage cheddar surgelés 200 g | 6.99 $
+[27] IGA | Crave Pommes de terre garnies au fromage avec bœuf angus et bacon surgelées 284 g | 6.99 $
+[28] Metro | Crave Pommes de terre garnies au fromage avec bœuf Angus et bacon surgelées 284 g | 5.79 $
+[29] IGA | Attitude Fraiche Salade prête à servir vinaigrette césar avec bacon 171 g | 6.99 $
+[30] IGA | Maple Leaf Bacon naturel à teneur réduite en sel 375 g | 9.99 $
+[31] IGA | Maple Leaf Bacon tout cuit en tranches naturel Ready Crisp 65 g | 7.99 $
+[32] IGA | Compliments Bacon précuit moins de sel tranché 65 g | 6.99 $
+[33] IGA | Compliments Bacon précuittranché 65 g | 6.99 $
+[34] IGA | Crave Bouchées de pommes de terre double saucisse et bacon 255 g | 6.99 $
+[35] Metro | SELECTION Bacon 375 g | 3.99 $
+[36] Metro | Schneiders Bouchées déjeuner aux œufs avec bacon et cheddar surgelées 224 g | 7.49 $
+[37] Metro | Flamingo Poulet frit désossé à saveur de bacon fumé surgelé 650 g | 16.99 $
+[38] Metro | Irrésistible Bouchées de poulet au miel épicé et bacon surgelées 305 g | 12.99 $
+[39] Metro | Dr. Oetker Pizza à croûte mince au bacon surgelée, Casa Di Mama 405 g | 5.99 $
+[40] Metro | Toujours Mikes Mini pizzas au pepperoni et bacon surgelées 4x138 g - 552 g | 11.99 $
+[41] Metro | Irrésistible Pizza au bacon, jambon, fromages mozzarella et cheddar surgelée 360 g | 12.00 $
+[42] Metro | Crave Œufs brouillés au bacon avec fromage cheddar surgelé, Déjeuner en tout temps 200 g | 5.79 $
+[43] Metro | 1546 Saucisson au cheddar vieilli et au bacon 2x30 g | 6.99 $
+[44] Metro | Irrésistible Pétoncles bardés de bacon surgelés 200 g | 9.99 $
+[45] Metro | Lightlife Bacon à base végétale, Smart Bacon 142 g | 3.99 $
+[46] Metro | Dole Mélange à salade croustillante aux graines de tournesol et bacon, Chop Chop 347 g | 5.99 $
+[47] Metro | Dole Mélange à salade César avec bacon, Chop Chop 290 g | 5.99 $
+[48] Metro | Toujours Mikes Pizza à croûte farcie au pepperoni et bacon surgelée 840 g | 12.49 $
+[49] Maxi | Lightlife Lanières de bacon végétaliennes à base végétale Smart Bacon | 5.50 $
+[50] Maxi | Olivieri Gnocchi à poêler frais farcis de Cheddar et Bacon | 6.00 $
+[51] Maxi | le Choix du Président Pain plat au poulet, bacon, oignons caramélisés | 5.00 $
+[52] Maxi | Préparé au CanadaLafleurBacon500 g, 1,60 $/100g | 8.00 $
+[53] Maxi | Préparé au CanadaLafleurBacon régulier précuit90 g, 8,89 $/100g | 8.00 $
+[54] Maxi | Préparé au Canadale Choix du PrésidentBacon375 g, 1,54 $/100g | 5.79 $
+[55] Maxi | Préparé au Canadale Choix du PrésidentBacon fumé naturellement Simplement bon375 g, 1,54 $/100g | 5.79 $
+[56] Maxi | Préparé au Canadale Choix du PrésidentPétoncles géants sauvages bardés de bacon260 g, 5,77 $/100g | 15.00 $
+[57] Maxi | le Choix du PrésidentFocaccia bacon et oignon 455 g, 1,05 $/100g | 4.79 $
+[58] Maxi | Prix fous du moisPillsburyPepperoni et bacon Pizza Pops, 4Ct380 g, 0,92 $/100g | 2.50 $
+[59] Maxi | le Choix du PrésidentPain plat au poulet, bacon, oignons caramélisés340 g, 1,47 $/100g | 5.00 $
+[60] Maxi | Préparé au CanadaDr. OetkerCasa Di Mama Bacon Pizza405 g, 0,99 $/100g | 4.00 $
+[61] Maxi | SponsoriséCraveMacaroni et fromage Cheddar blanc et bacon surgelé300 g, 1,50 $/100g | 4.50 $
+[62] Maxi | SponsoriséCraveDéjeuner toute la journée - Bouchées de pommes de terre double saucisse et bacon255 g, 1,76 $/100g | 4.50 $
+[63] Maxi | SponsoriséCraveŒufs brouillés au bacon avec fromage Cheddar surgelés200 g, 2,25 $/100g | 4.50 $
+[64] Maxi | Préparé au CanadaCheemoPérogies, à la saveur du bacon et fromage romano907 g, 0,44 $/100g | 4.00 $
+[65] Maxi | MikesPizza pepperoni, bacon et fromage mozzarella840 g, 1,43 $/100g | 11.99 $
+[66] Maxi | Dr. OetkerGiuseppe Pizzeria Simple Comme Pizza Pepperoni & Bacon3x200.0 g, 1,00 $/100g | 6.00 $
+[67] Maxi | le Choix du PrésidentPain plat aux pommes de terre et au bacon395 g, 1,27 $/100g | 5.00 $
+[68] Maxi | Préparé au CanadaBeginRESTO PIZZ PIZZA GARNIE BACON850 g, 1,18 $/100g | 9.99 $
+[69] Maxi | NouveauSans NomChaussons-pizza au pepperoni et bacon 400 g, 0,88 $/100g | 3.50 $
+[70] Maxi | CraveMacaroni et fromage Cheddar blanc et bacon surgelé300 g, 1,50 $/100g | 4.50 $
+[71] Maxi | CraveŒufs brouillés au bacon avec fromage Cheddar surgelés200 g, 2,25 $/100g | 4.50 $
+[72] Maxi | CraveDéjeuner toute la journée - Bouchées de pommes de terre double saucisse et bacon255 g, 1,76 $/100g | 4.50 $
+[73] Maxi | Préparé au CanadaBeginPizza resto bacon fromage690 g, 1,45 $/100g | 9.99 $
+[74] Maxi | Préparé au CanadaSt Hubertquiche au poulet et bacon675 g, 1,04 $/100g | 6.99 $
+[75] Metro | Irrésistible Macaroni aux 4 fromages et bacon surgelé 300 g | 10.00 $
+[76] Metro | Crave Macaroni et fromage cheddar blanc et bacon surgelé 300 g | 5.79 $
+[77] Metro | Irrésistible Pizza toute garnie & bacon, Lève-au-four 810 g | 6.99 $
+[78] Metro | Irrésistible Bol déjeuner œufs, saucisse et bacon surgelé 200 g | 4.49 $
+[79] Metro | Irrésistible Bâtonnets de fromage panés au cheddar et bacon surgelés 325 g | 8.99 $
+[80] Metro | Phil & Fred Pizza pepperoni bacon surgelée 955 g | 16.49 $
+[81] Metro | Resto Pizz Pizza toute garnie avec bacon surgelée 850 g | 10.49 $
+[82] Metro | Benny & Co. Tournedos de poulet surgelés avec bacon 690 g | 15.99 $
+[83] Metro | Pillsbury Pizzas collations pepperoni bacon surgelées, Pizza Pops 380 g | 5.49 $
+[84] Metro | Schneiders Trempette au bacon et aux jalapeños 2x265 g | 13.99 $
+[85] Maxi | Sans Nom Bacon fumé naturellement 375 g | 5.49 $
+[86] Maxi | Olymel Bacon fumé 375 g | 5.99 $
+[87] IGA | Olymel Bacon fumé 375 g | 6.49 $
+[88] Metro | Olymel Bacon fumé 375 g | 6.29 $
+[89] Maxi | Lafleur Bacon à l’érable 375 g | 5.99 $
+[90] IGA | Olymel Bacon à l’érable 375 g | 6.49 $
+[91] Metro | Olymel Bacon à l’érable 375 g | 6.29 $
+[92] Metro | MAPLE LEAF Bacon fumé 375 g | 9.99 $
+[93] Metro | LAFLEUR Bacon 500 g | 9.49 $
+[94] Metro | SELECTION Bacon tranché épais 375 g | 3.99 $
+[95] Metro | LA FERNANDIÈRE Saucisses au bacon et cheddar 6 unités - 375 g | 6.99 $
+[96] Metro | LAFLEUR Bacon tout cuit, Format familial 90 g | 8.49 $
+[97] Metro | MAPLE LEAF Tranches de bacon cuit, Ready Crisp 65 g | 7.99 $
+[98] Metro | SELECTION Bacon réduit en sel 375 g | 3.99 $
+[99] Metro | SELECTION Bacon à l'érable 375 g | 3.99 $
+[100] Metro | BUTTERBALL Dinde façon bacon 375 g | 8.99 $
+[101] Metro | MAPLE LODGE FARMS Poulet genre bacon, Saveur originale 375 g | 7.99 $
+[102] Metro | BEGGIN' Gâteries pour chiens adultes au bacon à saveur de fromage, Mini 170 g | 4.49 $
+[103] Metro | KNORR Pâtes carbonara crémeuses au bacon, Sidekicks 134 g | 2.79 $
+[104] Metro | METROGO! Salade de pâtes au bacon | 6.22 $
+[105] Maxi | Lafleur Préparé au Canada Lafleur Bacon 500 g, 1,60 $/100g 500 g, 1,60 $/100g | 8.00 $
+[106] Maxi | Lafleur Préparé au Canada Lafleur Bacon régulier précuit 90 g, 8,89 $/100g 90 g, 8,89 $/100g | 8.00 $
+[107] Maxi | le Choix du Président Préparé au Canada le Choix du Président Bacon 375 g, 1,54 $/100g 375 g, 1,54 $/100g | 5.79 $
+[108] Maxi | le Choix du Président Préparé au Canada le Choix du Président Bacon fumé naturellement Simplement bon 375 g, 1,54 $/100g 375 g, 1,54 $/100g | 5.79 $
+[109] Maxi | le Choix du Président Préparé au Canada le Choix du Président Pétoncles géants sauvages bardés de bacon 260 g, 5,77 $/100g 260 g, 5,77 $/100g | 15.00 $
+[110] IGA | Crave Macaroni et fromage cheddar blanc bacon surgelé 300 g | 6.99 $
+[111] IGA | Marcangelo Saucisses italienne bacon 500 g | 8.99 $
+[112] IGA | Compliments Pelures de pommes de terre au fromage et au bacon 360 g | 10.99 $
+[113] IGA | Compliments Burgers de bœuf farcis au cheddar et au bacon 680 g | 17.99 $
+[114] IGA | Pork Shop Burger de boeuf surgelés bacon et érable 330 g | 9.99 $
+[115] IGA | Recommandé par votre boucher Médaillons de poulet assaisonnés enrobés de bacon 280 g | 9.99 $
+[116] IGA | Benny & Co. Tournedos de poulet au bacon méditerranéen 690 g | 14.99 $
+[117] IGA | Knorr Plat d'accompagnement Sidekicks carbonara crémeuse au bacon 134 g | 1.99 $
+[118] IGA | La Fernandière Combo bacon et cheddar méditerranéen 675 g | 8.99 $
+[119] IGA | Maple Leaf Bacon naturel Lazy Maple 375 g | 7.99 $
+[120] IGA | Pork Shop Burgers de Porc Bacon, fromage & jalapenos 2 x 200 g | 8.99 $
+[121] IGA | Greenfield Natural Meat Co. Bacon 375 g | 9.99 $
+[122] IGA | Maple Leaf Bacon tout cuit en tranches naturel à teneur réduite en sel Ready Crisp 65 g | 7.99 $
+[123] IGA | Butterball Bacon de dindon fumé au bois de pommier 300 g | 7.99 $
+[124] IGA | Butterball Dinde genre bacon régulier 375 g | 7.99 $
+[125] IGA | Schneiders Bacon fumé double en tranches épaisses 375 g | 8.29 $
+[126] IGA | Lafleur Bacon régulier 500 g | 9.99 $
+[127] IGA | Lafleur Bacon précuit 90 g | 9.99 $
+[128] IGA | Butterball Dinde genre bacon moins de sel 375 g | 7.99 $
+[129] IGA | Schneiders Bacon érable en tranches épaisses 375 g | 8.29 $
+[130] IGA | Compliments Bacon fumée naturellement 375 g | 6.99 $
+[131] IGA | Lafleur Bacon précuit tranché épais 90 g | 9.99 $
+[132] IGA | Greenfield Natural Meat Co. Bacon de dos 200 g | 8.49 $
+[133] IGA | Lafleur Bacon à l'érable 500 g | 9.99 $
+[134] IGA | Mere Michel Bacon teneur réduite en sel 375 g | 7.99 $
+[135] IGA | Mere Michel Bacon fumé naturel 375 g | 7.99 $
+[136] IGA | Fumoirs Gosselin Bacon | 23.99 $
+[137] IGA | Fumoirs Gosselin Bacon fumé coupe épaisse 250 g | 8.99 $
+[138] IGA | Compliments Bacon a l'érable 375 g | 6.99 $
+[139] IGA | Lafleur Bacon moins de sel 500 g | 9.99 $
+[140] IGA | Solmaz Finest Meat Bacon fumé naturel de bœuf 250 g | 11.99 $
+[141] IGA | Lafleur Bacon précuit naturel 65 g | 9.99 $
+[142] IGA | Lafleur Bacon moins de sel 90 g | 9.99 $
+[143] IGA | Gosselin Smokehouses Bacon tranché double fumé 375 g | 10.99 $
+[144] IGA | duBreton Bacon 10 tranches biologique sans sucre 60 g | 12.99 $
+[145] IGA | Lafleur Bacon original naturel 375 g | 9.99 $
+[146] IGA | Les Beurres Capsules au beurre au bacon au whisky et à l'érable 6 x 15 g | 8.99 $
+[147] IGA | RICARDO Soupe crème d'oignons cheddar pommes et bacon 625 ml | 8.29 $
+[148] Metro | MENARD Bacon tranché 500 g | 12.99 $
+[149] Metro | LAY'S Croustilles au bacon fumé 220 g | 8.00 $
+[150] Metro | BEGGIN' Gâteries pour chiens au bacon, Tranches alléchantes 170 g | 4.49 $
+[151] Metro | PEDIGREE Gâteries pour chiens enrichies de vitamines à saveur de bacon et fromage, MarroBone 680 g | 6.49 $
+[152] Metro | MÈRE MICHEL Bacon 375 g | 7.99 $
+[153] Maxi | Lafleur Préparé au Canada Lafleur Bacon 500 g, 1,20 $/100g 500 g, 1,20 $/100g | 5.99 $
+[154] IGA | Furca Saucisses au bacon fumé 450 g | 8.49 $
+[155] Metro | MAPLE LEAF Miettes de bacon cuites, Ready Crisp 85 g | 7.99 $
+[156] Metro | SELECTION Miettes de vrai bacon entièrement cuit 100 g | 4.99 $
+[157] Metro | OLIVIERI Sacchettini au poulet et bacon, Format économique 600 g | 9.99 $
+[158] Metro | PARIS PÂTÉ Pâté au jambon, veau, bacon et tomate 78 g | 1.75 $
+[159] Metro | LAFLEUR Bacon tout cuit en tranches épaisses, Format familial 90 g | 8.49 $
+[160] Metro | LAFLEUR Bacon réduit en sel 500 g | 9.49 $
+[161] Metro | LAFLEUR Bacon tout cuit réduit en sel, Format familial 90 g | 8.49 $
+[162] Metro | MAPLE LEAF Bacon réduit en sel 375 g | 9.99 $
+[163] Metro | LAFLEUR Bacon à saveur d'érable 500 g | 9.49 $
+[164] Metro | RUFFLES Croustilles à saveur de crème sure et bacon 200 g | 9.50 $
+[165] Metro | BEGGIN' Gâteries pour chiens au bacon, Tranches alléchantes 708 g | 15.49 $
+[166] Metro | CAMPBELL'S Soupe pomme de terre au four avec bacon prête-à-servir, Chunky 515 mL | 8.00 $
+[167] Metro | METROGO! Wrap au poulet César et bacon 210 g | 7.99 $
+[168] Metro | LA FERNANDIÈRE Duo de saucisses au bacon et cheddar et méditerranéennes, Format économique 675 g - 10 un | 8.99 $
+[169] Metro | MIEUX-ÊTRE Bacon non traité, Naturalia 375 g | 8.99 $
+[170] Metro | IRRÉSISTIBLE Tortellonis au poulet et bacon 350 g | 4.99 $
+[171] Metro | IRRÉSISTIBLE Bacon salé à sec, Artisan 375 g | 9.49 $
+[172] Metro | OLIVIERI Gnocchi au cheddar et au bacon, Format économique 520 g | 9.99 $
+[173] Metro | FUMOIRS GOSSELIN Lardons de bacon fumé 250 g | 9.49 $
+[174] Metro | LAFLEUR Bacon, Naturel 375 g | 9.49 $
+[175] Metro | FUMOIRS GOSSELIN Bacon fumé 250 g | 7.99 $
+[176] Metro | SCHNEIDERS Bacon fumé tranché épais entièrement cuit 100 g | 7.99 $
+[177] Metro | LAFLEUR Bacon tout cuit, Naturel 65 g | 8.49 $
+[178] Metro | MAPLE LEAF Bacon à l'érable, Lazy Maple 375 g | 9.99 $
+[179] Metro | MAPLE LEAF Bacon cuit à teneur réduite en sel, Ready Crisp 65 g | 7.99 $
+[180] Metro | FUMOIRS GOSSELIN Bacon fumé 1 kg | 23.99 $
+[181] Metro | SCHNEIDERS Saucisses au cheddar et au bacon, Juicy Jumbos 375 g | 10.99 $
+[182] Metro | FUMOIRS GOSSELIN Bacon de dos fumé 250 g | 7.99 $
+[183] Metro | FUMOIRS GOSSELIN Rondelles de bacon fumé 250 g | 7.99 $
+[184] Metro | YUM YUM Croustilles à saveur de bacon 200 g | 3.79 $
+[185] Metro | RITZ Craquelins à saveur de bacon fumé, Dippers 180 g | 7.00 $
+[186] Metro | CRISPERS Craquelins à saveur de bacon fumé 145 g | 2.99 $
+[187] Metro | CHASSE-MARÉE Sébaste au bacon de mer 175 g | 11.99 $
+[188] Metro | PEDIGREE Gâteries pour chiens à saveur de bacon et poulet, Denta Stix 504 g | 10.49 $

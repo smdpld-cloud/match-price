@@ -194,6 +194,16 @@
     button.primary:hover { background: #34d399; }
     button.primary:disabled { background: #475569; color: #94a3b8; cursor: wait; }
 
+    /* BLOC DE VALIDATION DE LA LISTE AVANT COMPARATIF */
+    .preview-list-box { background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .preview-item-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+    .preview-item-row:last-child { border-bottom: none; }
+    .preview-item-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; width: 100%; }
+    .preview-item-controls select, .preview-item-controls input { padding: 8px 10px; font-size: 0.88rem; }
+    .preview-item-controls select { flex: 1 1 260px; }
+    .preview-item-controls input { flex: 1 1 200px; }
+    .validation-prompt { margin-top: 14px; padding: 12px 14px; background: #1e293b; border-left: 4px solid #10b981; border-radius: 8px; font-size: 0.94rem; color: #e2e8f0; }
+
     .action-bar-validate { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
     .btn-recalc { background: #334155; color: #f8fafc; font-weight: 700; border: 1px solid #475569; border-radius: 10px; padding: 14px 18px; font-size: 0.98rem; cursor: pointer; flex: 1; min-width: 170px; }
     .btn-recalc:hover { border-color: #38bdf8; color: #38bdf8; }
@@ -270,10 +280,10 @@
   <div class="container">
     <header>
       <h1>🛒 Match Price</h1>
-      <p>1. Prépare ta liste • 2. Compare tes prix • 3. Coche en magasin</p>
+      <p>1. Prépare et valide ta liste • 2. Compare tes prix • 3. Coche en magasin</p>
     </header>
 
-    <!-- BANDEAU ESSAI GRATUIT 7 JOURS -->
+    <!-- BANDEAU ESSAI GRATUIT -->
     <div id="bandeauEssai" class="trial-banner">
       <span id="texteEssai">🎁 <strong>Premier calcul gratuit !</strong> Ton essai complet de 7 jours démarrera automatiquement après ton premier budget.</span>
     </div>
@@ -357,7 +367,25 @@
             </div>
           </div>
 
-          <button class="primary" id="btnCalculer" style="margin-top: 16px;" onclick="lancerCalcul()">🔍 Comparer les prix maintenant</button>
+          <button class="primary" id="btnVoirListe" style="margin-top: 16px;" onclick="lancerVoirListe()">📋 Voir la liste</button>
+
+          <!-- ÉTAPE INTERMÉDIAIRE : APERÇU & VALIDATION AVANT DE COMPARER -->
+          <div id="zoneValidationListe" class="preview-list-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <h3 style="margin:0; color:#38bdf8; font-size:1.08rem;">🧾 Aperçu des produits trouvés sur ta liste</h3>
+              <span style="font-size:0.8rem; color:#94a3b8;">Modifie une ligne si tu veux un produit ou format précis</span>
+            </div>
+
+            <div id="listeApercuValidation"></div>
+
+            <div class="validation-prompt">
+              Est-ce que la liste semble être à ton goût ? Ajuste ce que tu veux, puis <strong>valide la liste</strong> pour lancer le comparatif entre les magasins.
+            </div>
+
+            <button class="primary" id="btnValiderComparer" style="margin-top: 14px;" onclick="lancerCalculDepuisListeValidee()">
+              ✅ Valider la liste et comparer les prix
+            </button>
+          </div>
         </div>
 
         <div id="zoneResultats" class="card hidden">
@@ -419,7 +447,7 @@
         <div id="listeVideNotice" class="card" style="text-align:center; padding:36px 20px;">
           <div style="font-size:2.5rem; margin-bottom:10px;">📝</div>
           <h3 style="margin:0 0 8px 0;">Ta liste d'épicerie en magasin n'est pas encore prête</h3>
-          <p style="color:#94a3b8; margin-bottom:18px;">Compare d'abord tes prix dans <strong>Comparateur</strong>, ajuste tes articles et clique sur <em>« Accepter et ouvrir ma liste d'épicerie »</em>.</p>
+          <p style="color:#94a3b8; margin-bottom:18px;">Prépare, valide et compare d'abord ta liste dans <strong>Comparateur</strong>, puis clique sur <em>« Accepter et ouvrir ma liste d'épicerie »</em>.</p>
           <button type="button" class="primary" style="max-width:280px;" onclick="allerVersPage('comparateur')">← Aller au comparateur</button>
         </div>
 
@@ -491,6 +519,7 @@
     let donneesActuelles = null;
     let magasinSelectionne = null;
     let listeValidee = null;
+    let lignesApercuValidation = [];
     let preuvesCache = [];
 
     let configSecteurActuel = {
@@ -504,7 +533,7 @@
     const DICTIONNAIRE_EPICERIE_QC = [
       'lait 2% 2l', 'lait 1% 2l', 'lait 3.25% 2l', 'lait 2% 4l', 'lait au chocolat', 'lait d amande', 'lait d avoine',
       'oeufs 12', 'oeufs 18', 'oeufs 30',
-      'beurre', 'beurre demi-sel', 'beurre d arachide', 'margarine',
+      'beurre', 'beurre demi-sel', 'beurre non sale', 'beurre d arachide', 'margarine',
       'pain tranche', 'pain blanc', 'pain ble entier', 'pain hamburger', 'pain hot dog', 'bagels', 'tortillas',
       'bacon', 'jambon', 'saucisses', 'pepperoni',
       'poitrines de poulet', 'cuisses de poulet', 'poulet entier',
@@ -811,7 +840,8 @@
 
         const idActuel = ++requeteId;
         try {
-          const res = await fetch('/api/suggestions?q=' + encodeURIComponent(val));
+          const magsActifs = obtenirMagasinsAutorises(['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']).join(',');
+          const res = await fetch('/api/suggestions?q=' + encodeURIComponent(val) + '&magasins=' + encodeURIComponent(magsActifs));
           if (!res.ok) return;
           const data = await res.json();
           if (idActuel !== requeteId || document.activeElement !== input) return;
@@ -840,7 +870,7 @@
 
           if (produits.length > 0) {
             html += produits.map(p => `
-              <div class="dropdown-item" data-texte="${echapperAttribut(p.texte)}">
+              <div class="dropdown-item" data-texte="${echapperAttribut(p.texte)}" data-maitre-id="${echapperAttribut(p.maitreId || '')}">
                 <div class="dropdown-item-left">
                   ${p.image
                     ? `<img src="${echapperAttribut(p.image)}" class="dropdown-thumb" onerror="this.outerHTML='<div class=\\'dropdown-thumb-empty\\'>🛒</div>'">`
@@ -848,7 +878,7 @@
                   }
                   <div style="min-width:0;">
                     <div class="dropdown-title">${echapperHtml(p.texte)}</div>
-                    <div class="dropdown-meta">${p.nbMagasins} magasin${p.nbMagasins > 1 ? 's' : ''}</div>
+                    <div class="dropdown-meta">${p.nbMagasins} magasin${p.nbMagasins > 1 ? 's' : ''}${p.maitreId ? ' • <span style="color:#34d399;">✓ Match exact</span>' : ''}</div>
                   </div>
                 </div>
                 <div class="dropdown-price">dès ${echapperHtml(p.prixDes)} $</div>
@@ -877,6 +907,7 @@
               const matchQte = input.value.match(/^(\d+\s*(?:x\b)?\s+)/i);
               const prefixeQte = matchQte ? matchQte[1] : '';
               input.value = prefixeQte + itemEl.getAttribute('data-texte');
+              input.dataset.maitreId = itemEl.getAttribute('data-maitre-id') || '';
               sauvegarderBrouillonLignes();
               majGhost();
               fermerDropdown();
@@ -936,6 +967,7 @@
       });
 
       input.addEventListener('input', () => {
+        input.dataset.maitreId = '';
         sauvegarderBrouillonLignes();
         majGhost();
         planifierSuggestions();
@@ -1015,6 +1047,8 @@
     function viderToutesLesLignes() {
       const conteneur = document.getElementById('conteneurLignesEpicerie');
       conteneur.innerHTML = '';
+      document.getElementById('zoneValidationListe').classList.add('hidden');
+      document.getElementById('zoneResultats').classList.add('hidden');
       ajouterLigneEpicerie('', true);
     }
 
@@ -1231,32 +1265,147 @@
     }
 
     // ==========================================
-    // 6. CALCUL & RÉSULTATS
+    // 6. ÉTAPE 1 : VOIR LA LISTE & VALIDER
     // ==========================================
-    async function lancerCalcul() {
+    async function lancerVoirListe() {
       if (!verifierEtatEssai()) return;
 
-      const btn = document.getElementById('btnCalculer');
+      const btn = document.getElementById('btnVoirListe');
       const codePostal = document.getElementById('codePostal').value.trim();
       const inclureCostco = document.getElementById('inclureCostco').checked;
       const exclureEnLigne = document.getElementById('exclureEnLigne').checked;
       const articles = obtenirArticlesDepuisLignes();
 
       if (codePostal.replace(/\s+/g, '').length < 3) {
-        return alert('Entre un code postal valide (ex: J8B 2C2) pour comparer les prix de ton secteur !');
+        return alert('Entre un code postal valide (ex: J8B 2C2) pour préparer ta liste de ton secteur !');
       }
       if (articles.length === 0) return alert('Ajoute au moins un article sur ta liste !');
 
       mettreAJourConfigSilencieusement();
       sauvegarderPreferences();
       btn.disabled = true;
-      btn.innerText = '⏳ Recherche des meilleurs prix en cours...';
+      btn.innerText = '⏳ Préparation de ta liste...';
+
+      try {
+        const magasinsActifs = obtenirMagasinsAutorises(['IGA', 'Metro', 'Maxi', 'Super C', 'Provigo', 'Walmart', 'Costco']);
+        const res = await fetch('/api/preparer-liste', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codePostal, articles, exclureEnLigne, inclureCostco, magasins: magasinsActifs })
+        });
+        const data = await res.json();
+        lignesApercuValidation = data.lignes || [];
+
+        document.getElementById('zoneResultats').classList.add('hidden');
+        afficherApercuValidation();
+        document.getElementById('zoneValidationListe').classList.remove('hidden');
+        document.getElementById('zoneValidationListe').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {
+        alert('Erreur : ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '📋 Voir la liste';
+      }
+    }
+
+    function afficherApercuValidation() {
+      const conteneur = document.getElementById('listeApercuValidation');
+      if (!conteneur) return;
+
+      conteneur.innerHTML = lignesApercuValidation.map((ligne, idx) => {
+        const sel = ligne.selectionne || {};
+        const titreActuel = sel.titre || ligne.texteRecherche;
+        const nbSucc = Number(sel.nbSuccursales || 0);
+        const dispoTxt = nbSucc > 0
+          ? `Disponible dans ${nbSucc} succursale${nbSucc > 1 ? 's' : ''}`
+          : 'À préciser';
+        const prixTxt = typeof sel.prixUnitaireArticle === 'number'
+          ? `~ ${sel.prixUnitaireArticle.toFixed(2)} $ • ${dispoTxt}`
+          : dispoTxt;
+
+        const optionsHtml = (ligne.propositions || []).map((p, pIdx) => {
+          const pNb = Number(p.nbSuccursales || 0);
+          const pDispo = pNb > 0 ? ` — Disponible dans ${pNb} succursale${pNb > 1 ? 's' : ''}` : '';
+          const pPrix = typeof p.prixUnitaireArticle === 'number' ? ` — ${p.prixUnitaireArticle.toFixed(2)} $` : '';
+          const pExact = p.maitreId ? ' [✓ Exact]' : '';
+          const estSel = (p.maitreId && p.maitreId === sel.maitreId) || (!sel.maitreId && p.titre === titreActuel) ? 'selected' : '';
+          return `<option value="${pIdx}" ${estSel}>${echapperHtml(p.titre)}${echapperHtml(pExact)}${echapperHtml(pPrix)}${echapperHtml(pDispo)}</option>`;
+        }).join('');
+
+        return `
+          <div class="preview-item-row">
+            <div>
+              <strong>${idx + 1}.</strong> <span style="color:#94a3b8;">Demandé :</span> <em>${echapperHtml(ligne.texteOriginal)}</em>
+            </div>
+            <div style="font-weight:800; color:#34d399;">${echapperHtml(prixTxt)}</div>
+            <div class="preview-item-controls">
+              <select onchange="changerPropositionApercu(${idx}, this.value)">
+                ${optionsHtml || `<option value="">${echapperHtml(titreActuel)}</option>`}
+              </select>
+              <input
+                type="text"
+                value="${echapperAttribut(titreActuel)}"
+                oninput="modifierTitreApercu(${idx}, this.value)"
+                onchange="modifierTitreApercu(${idx}, this.value)"
+                placeholder="Ex: beurre non salé, lait Natrel 2%..."
+              >
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changerPropositionApercu(idx, propIdx) {
+      const ligne = lignesApercuValidation[idx];
+      if (!ligne) return;
+      const choix = ligne.propositions[Number(propIdx)];
+      if (choix) {
+        ligne.selectionne = { ...choix };
+        afficherApercuValidation();
+      }
+    }
+
+    function modifierTitreApercu(idx, nouveauTitre) {
+      const ligne = lignesApercuValidation[idx];
+      if (!ligne) return;
+      const propre = String(nouveauTitre || '').trim();
+      ligne.selectionne = {
+        ...(ligne.selectionne || {}),
+        maitreId: null,
+        titre: propre || ligne.texteRecherche,
+        source: propre ? 'ajuste' : 'recherche'
+      };
+    }
+
+    // ==========================================
+    // 7. ÉTAPE 2 : VALIDER & COMPARER LES PRIX
+    // ==========================================
+    async function lancerCalculDepuisListeValidee() {
+      if (!verifierEtatEssai()) return;
+
+      const btn = document.getElementById('btnValiderComparer');
+      const codePostal = document.getElementById('codePostal').value.trim();
+      const inclureCostco = document.getElementById('inclureCostco').checked;
+      const exclureEnLigne = document.getElementById('exclureEnLigne').checked;
+
+      const lignesValides = lignesApercuValidation.filter(l => ((l.selectionne && l.selectionne.titre) || l.texteRecherche));
+      const articlesValides = lignesValides.map(l => {
+        const nom = (l.selectionne && l.selectionne.titre) || l.texteRecherche;
+        return l.quantite > 1 ? `${l.quantite}x ${nom}` : nom;
+      });
+      const articlesBase = lignesValides.map(l => l.texteRecherche);
+      const maitreIds = lignesValides.map(l => (l.selectionne && l.selectionne.maitreId) || null);
+
+      if (articlesValides.length === 0) return alert('Aucun article à comparer !');
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Comparaison des prix en cours...';
 
       try {
         const res = await fetch('/api/calculer', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codePostal, articles, exclureEnLigne, inclureCostco })
+          body: JSON.stringify({ codePostal, articles: articlesValides, articlesBase, maitreIds, exclureEnLigne, inclureCostco })
         });
         donneesActuelles = await res.json();
         magasinSelectionne = null;
@@ -1264,11 +1413,12 @@
         demarrerEssaiSiPasEncoreFait();
         afficherTout();
         document.getElementById('zoneResultats').classList.remove('hidden');
+        document.getElementById('zoneResultats').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (e) {
         alert('Erreur : ' + e.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = '🔍 Comparer les prix maintenant';
+        btn.innerText = '✅ Valider la liste et comparer les prix';
       }
     }
 
@@ -1555,7 +1705,7 @@
     }
 
     // ==========================================
-    // 7. VALIDATION & PAGE 2 : EN MAGASIN
+    // 8. VALIDATION & PAGE 2 : EN MAGASIN
     // ==========================================
     function validerEtAllerEnMagasin(mode) {
       if (!donneesActuelles) return;

@@ -80,14 +80,35 @@ async function capturerProduitsVisibles(page, mapProduits) {
       if (!titre || titre.length < 3 || prixLignes.length === 0) continue;
 
       const prixUnitaire = lignes.find(l => /\d+[.,]\d{2}\s*\$\s*(\/|par|per)/i.test(l)) || '';
-      const img = carte.querySelector('img')?.src || '';
+
+      // Extraction du SKU IGA/Voilà depuis le lien /products/...
+      const href = (lien.getAttribute('href') || '').split('?')[0].replace(/\/$/, '');
+      const morceauxUrl = href.split('/').filter(Boolean);
+      const idxProd = morceauxUrl.indexOf('products');
+      let sku = '';
+      if (idxProd !== -1) {
+        const apres = morceauxUrl.slice(idxProd + 1).filter(m => m.toLowerCase() !== 'details');
+        sku = apres.find(m => /\d/.test(m)) || apres[apres.length - 1] || '';
+      }
+
+      // Vraie photo du produit (ignore les icônes .svg)
+      let image = '';
+      const imgs = Array.from(carte.querySelectorAll('img'));
+      for (const imgEl of imgs) {
+        const url = imgEl.src || imgEl.getAttribute('data-src') || '';
+        if (url.startsWith('http') && !/icon|badge|\.svg(\?|$)/i.test(url)) {
+          image = url;
+          break;
+        }
+      }
 
       resultats.push({
+        sku,
         nomComplet: titre.replace(/\s+/g, ' ').trim(),
         prixActuelTxt: prixLignes[0],
         prixRegTxt: prixLignes.length > 1 ? prixLignes[1] : '',
         prixUnitaire,
-        image: img.startsWith('http') ? img : ''
+        image
       });
     }
     return resultats;
@@ -120,7 +141,7 @@ async function defilerEtCapturerTout(page) {
   let hauteurPrec = 0;
   let essaisSansNouveau = 0;
 
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 500; i++) {
     const avant = mapProduits.size;
 
     const hauteur = await page.evaluate(() => {
@@ -159,7 +180,7 @@ async function defilerEtCapturerTout(page) {
     else essaisSansNouveau = 0;
 
     const enBas = await page.evaluate(() => (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 150);
-    if (enBas && hauteur === hauteurPrec && essaisSansNouveau >= 2) break;
+    if (enBas && hauteur === hauteurPrec && essaisSansNouveau >= 5) break;
     hauteurPrec = hauteur;
   }
 
@@ -277,14 +298,12 @@ async function gererAntiRobotAutonome(page, context) {
     const codeWeb = morceaux.find(m => /^WEB\d+$/i.test(m)) || '';
 
     if (codeWeb) {
-      // 1. Cherche le lien directement sur la page actuelle
       let lien = page.locator(`a[href*="${codeWeb}"]`).first();
       if ((await lien.count().catch(() => 0)) > 0) {
         await cliquerHumain(page, lien);
         return true;
       }
 
-      // 2. Remonte d'un cran via le fil d'Ariane si présent
       const liensAriane = page.locator('nav[aria-label*="breadcrumb" i] a[href*="/categories/"], ol a[href*="/categories/"]');
       const nbAriane = await liensAriane.count().catch(() => 0);
       if (nbAriane > 0) {
@@ -300,7 +319,6 @@ async function gererAntiRobotAutonome(page, context) {
         }
       }
 
-      // 3. Ouvre le menu Produits et survole les catégories principales
       await ouvrirMenuProduits();
       lien = page.locator(`a[href*="${codeWeb}"]:visible`).first();
       if (await lien.isVisible().catch(() => false)) {
@@ -321,7 +339,6 @@ async function gererAntiRobotAutonome(page, context) {
       }
     }
 
-    // 4. Secours : si le sous-rayon est caché au 3e niveau du menu, ouvre son URL directement
     await page.goto(urlCible, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
     return true;
   };
@@ -396,6 +413,7 @@ async function gererAntiRobotAutonome(page, context) {
           if (!catalogue[cle]) catalogue[cle] = { offres: {} };
           catalogue[cle].offres['IGA'] = {
             nom: p.nomComplet,
+            sku: p.sku || '',
             prix,
             prixRegulier: prixReg || prix,
             enSpecial: Boolean(prixReg && prixReg > prix),

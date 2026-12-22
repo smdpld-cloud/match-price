@@ -216,17 +216,36 @@ async function gererAntiRobotWalmart(page, context) {
             const prixActuelTxt = prixMatch ? (prixMatch[1] || prixMatch[2]) : '';
             if (!prixActuelTxt) continue;
 
+            // Extraction du SKU Walmart
+            let sku = carte.getAttribute('data-item-id') || '';
+            if (!sku && liens[0]) {
+              const href = (liens[0].getAttribute('href') || '').split('?')[0].replace(/\/$/, '');
+              const matchSku = href.match(/\/([A-Z0-9]+)$/i);
+              if (matchSku) sku = matchSku[1];
+            }
+
             const lignes = texte.split('\n').map(l => l.trim()).filter(Boolean);
             const prixRegTxt = lignes.find(l => /était|was|\d+[.,]\d{2}\s*\$/i.test(l) && !l.includes(prixActuelTxt) && !l.includes('/')) || '';
             const prixUnitaire = lignes.find(l => /\d+[.,]\d{2}\s*(\$|¢)\s*\/\s*\d+/i.test(l)) || '';
-            const img = carte.querySelector('img')?.src || '';
+
+            // Vraie photo du produit (ignore les icônes .svg)
+            let image = '';
+            const imgs = Array.from(carte.querySelectorAll('img'));
+            for (const imgEl of imgs) {
+              const url = imgEl.src || imgEl.getAttribute('data-src') || '';
+              if (url.startsWith('http') && !/icon|badge|\.svg(\?|$)/i.test(url)) {
+                image = url;
+                break;
+              }
+            }
 
             resultats.push({
+              sku,
               nomComplet: titre,
               prixActuelTxt,
               prixRegTxt,
               prixUnitaire,
-              image: img.startsWith('http') ? img : ''
+              image
             });
           }
           return resultats;
@@ -238,13 +257,15 @@ async function gererAntiRobotWalmart(page, context) {
           if (!prix || prix < 0.25 || prix > 120) continue;
 
           const cle = p.nomComplet.toLowerCase();
-          if (vusDansRayon.has(cle)) continue;
-          vusDansRayon.add(cle);
+          const cleVu = p.sku || cle;
+          if (vusDansRayon.has(cleVu)) continue;
+          vusDansRayon.add(cleVu);
 
           const prixReg = nettoyerPrix(p.prixRegTxt);
           if (!catalogue[cle]) catalogue[cle] = { offres: {} };
           catalogue[cle].offres['Walmart'] = {
             nom: p.nomComplet,
+            sku: p.sku || '',
             prix,
             prixRegulier: prixReg || prix,
             enSpecial: Boolean(prixReg && prixReg > prix),

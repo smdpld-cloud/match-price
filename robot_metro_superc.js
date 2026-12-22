@@ -91,7 +91,29 @@ async function attendreSiCloudflare(page) {
   console.log('🚀 Lancement de Google Chrome natif pour Super C & Metro...');
   await pauseAleatoire(5000, 6500);
 
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  let browser;
+  try {
+    browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  } catch {
+    console.log('🚀 Lancement automatique de Chrome en mode débogage...');
+    const chromeProc = spawn(chromePath, [
+      '--remote-debugging-port=9222',
+      `--user-data-dir=${DOSSIER_PROFIL}`,
+      '--disable-blink-features=AutomationControlled',
+      '--no-first-run',
+      '--no-default-browser-check'
+    ], { detached: true, stdio: 'ignore' });
+    chromeProc.unref();
+
+    for (let i = 0; i < 15; i++) {
+      await pauseAleatoire(1000, 1500);
+      try {
+        browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+        break;
+      } catch {}
+    }
+    if (!browser) throw new Error('Impossible de démarrer Chrome automatiquement sur le port 9222');
+  }
   const context = browser.contexts()[0];
 
   await context.addInitScript(() => {
@@ -118,7 +140,7 @@ async function attendreSiCloudflare(page) {
           if (href.includes('-page-')) continue;
           const apresAllees = href.split('/allees/')[1] || '';
           const sousSegments = apresAllees.split('/').filter(Boolean);
-          if (sousSegments.length === 1) {
+          if (sousSegments.length === 1 || sousSegments.length === 2) {
             urls.add(href);
           }
         }
@@ -128,7 +150,32 @@ async function attendreSiCloudflare(page) {
       console.log(`⚠️ Impossible de lister les rayons de ${banniere.nom} : ${err.message}`);
     }
 
-    console.log(`📂 ${liensAllees.length} rayons détectés chez ${banniere.nom}.`);
+    // Découverte automatique des sous-allées (niveau 2) à l'intérieur de chaque rayon principal
+    const sousAlleesSet = new Set();
+    for (const urlParent of liensAllees) {
+      try {
+        await page.goto(urlParent, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await pauseAleatoire(1800, 2800);
+        await attendreSiCloudflare(page);
+        const enfants = await page.evaluate((parentUrl) => {
+          const prefixe = parentUrl.replace(/\/$/, '') + '/';
+          return Array.from(document.querySelectorAll('a[href*="/allees/"]'))
+            .map(a => a.href.split('?')[0].replace(/\/$/, ''))
+            .filter(h => h.startsWith(prefixe) && !h.includes('-page-') && h.slice(prefixe.length).split('/').filter(Boolean).length === 1);
+        }, urlParent);
+        if (enfants.length > 0) {
+          enfants.forEach(e => sousAlleesSet.add(e));
+        } else {
+          sousAlleesSet.add(urlParent);
+        }
+      } catch {
+        sousAlleesSet.add(urlParent);
+      }
+    }
+    if (sousAlleesSet.size > 0) {
+      liensAllees = Array.from(sousAlleesSet);
+    }
+    console.log(`📂 ${liensAllees.length} sous-rayons complets détectés chez ${banniere.nom}.`);
 
     for (const urlAllee of liensAllees) {
       const nomRayon = decodeURIComponent(urlAllee.split('/').pop() || 'rayon');
@@ -152,14 +199,54 @@ async function attendreSiCloudflare(page) {
               const prixActuelTxt = carte.querySelector('.pricing__sale-price, .price-update')?.innerText?.trim() || '';
               const prixRegTxt = carte.querySelector('.pricing__before-price, .before-price')?.innerText?.trim() || '';
               const prixUnitaire = carte.querySelector('.pricing__secondary-price, .unit-price')?.innerText?.trim() || '';
-              const img = carte.querySelector('img')?.src || '';
+
+              // 1. Extraction du code produit (SKU / CUP Metro-Super C)
+              let sku = carte.getAttribute('data-product-code') || '';
+              if (!sku) {
+                const lienProduit = carte.querySelector('a[href*="/p/"]');
+                const matchSku = (lienProduit?.getAttribute('href') || '').match(/\/p\/([a-z0-9_-]+)/i);
+                if (matchSku) sku = matchSku[1];
+              }
+
+              // 2. Vraie photo du produit (en ignorant heart.svg et autres icônes)
+              let image = '';
+              const imgs = Array.from(carte.querySelectorAll('picture img, .defaultable-picture img, img'));
+              for (const imgEl of imgs) {
+                const candidats = [
+                  imgEl.getAttribute('data-src'),
+                  imgEl.getAttribute('src'),
+                  (imgEl.getAttribute('srcset') || '').split(',')[0]?.trim().split(' ')[0]
+                ].filter(Boolean);
+
+                for (const url of candidats) {
+                  if (
+                    url.startsWith('http') &&
+                    !/heart|icon|actions|badge|\.svg(\?|$)/i.test(url)
+                  ) {
+                    image = url;
+                    break;
+                  }
+                }
+                if (image) break;
+              }
+
+              // 3. Nom complet propre sans doublon marque/format
+              const titreLower = titre.toLowerCase();
+              const parties = [];
+              if (marque && !titreLower.includes(marque.toLowerCase())) parties.push(marque);
+              if (titre) parties.push(titre);
+              if (format && !titreLower.includes(format.toLowerCase())) parties.push(format);
 
               return {
-                nomComplet: [marque, titre, format].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
+                sku,
+                marque: marque.trim(),
+                titreSeul: titre.trim(),
+                format: format.trim(),
+                nomComplet: parties.join(' ').replace(/\s+/g, ' ').trim(),
                 prixActuelTxt,
                 prixRegTxt,
                 prixUnitaire,
-                image: img.startsWith('http') ? img : ''
+                image
               };
             });
           });
@@ -177,6 +264,10 @@ async function attendreSiCloudflare(page) {
             if (!catalogue[cle]) catalogue[cle] = { offres: {} };
             catalogue[cle].offres[banniere.nom] = {
               nom: p.nomComplet,
+              marque: p.marque,
+              titreSeul: p.titreSeul,
+              format: p.format,
+              sku: p.sku || '',
               prix,
               prixRegulier: prixRegulier || prix,
               enSpecial,
@@ -197,7 +288,7 @@ async function attendreSiCloudflare(page) {
             return lienPage ? lienPage.href : null;
           }, pageNum);
 
-          if (!urlSuivante || pageNum >= 45) break;
+          if (!urlSuivante || pageNum >= 80) break;
 
           pageNum++;
           await pauseAleatoire(3000, 5000);

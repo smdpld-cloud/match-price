@@ -37,10 +37,44 @@ function chargerCatalogue() {
   }
 }
 
+// Nettoie les anciennes entrées Provigo mal formatées sans toucher aux autres magasins
+function nettoyerAnciennesEntreesSalesProvigo(catalogue) {
+  let supprimees = 0;
+  for (const [cle, val] of Object.entries(catalogue)) {
+    if (!val?.offres?.Provigo) continue;
+    const estSale = /(pr[eé]par[eé] au canada|sponsoris[eé]|prix fous|\$\s*\/\s*100g)/i.test(cle);
+    if (estSale) {
+      delete val.offres.Provigo;
+      if (Object.keys(val.offres).length === 0) {
+        delete catalogue[cle];
+      }
+      supprimees++;
+    }
+  }
+  if (supprimees > 0) {
+    console.log(`🧹 ${supprimees} anciennes entrées Provigo mal formatées nettoyées.`);
+  }
+}
+
 function nettoyerPrix(texte) {
   if (!texte) return null;
-  const match = texte.replace(',', '.').match(/(\d+\.\d{2})/);
+  const match = String(texte).replace(/\s+/g, '').replace(',', '.').match(/(\d+\.\d{2})/);
   return match ? parseFloat(match[1]) : null;
+}
+
+function nettoyerFormat(texte) {
+  if (!texte) return '';
+  return String(texte)
+    .split(',')[0]
+    .replace(/\d+[.,]\d{2}\s*\$\s*\/.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extrairePrixUnitaire(texte) {
+  if (!texte) return '';
+  const match = String(texte).match(/(\d+[.,]\d{2}\s*\$\s*\/[^\n,]+)/i);
+  return match ? match[1].replace(/\s+/g, ' ').trim() : '';
 }
 
 function pauseAleatoire(minMs, maxMs) {
@@ -49,10 +83,13 @@ function pauseAleatoire(minMs, maxMs) {
 }
 
 async function defilerEtCharger(page) {
-  for (let i = 0; i < 6; i++) {
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.5));
-    await pauseAleatoire(650, 1000);
-  }
+  await page.evaluate(async () => {
+    for (let y = 0; y <= document.body.scrollHeight; y += 700) {
+      window.scrollTo(0, y);
+      await new Promise(r => setTimeout(r, 120));
+    }
+  });
+  await pauseAleatoire(600, 1000);
 }
 
 (async () => {
@@ -63,6 +100,7 @@ async function defilerEtCharger(page) {
   }
 
   const catalogue = chargerCatalogue();
+  nettoyerAnciennesEntreesSalesProvigo(catalogue);
 
   const processusChrome = spawn(chromePath, [
     '--remote-debugging-port=9222',
@@ -77,99 +115,144 @@ async function defilerEtCharger(page) {
 
   const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
   const context = browser.contexts()[0];
+  const skusVusGlobal = new Set();
   let compteurProvigo = 0;
 
   for (const urlRayon of RAYONS_PROVIGO) {
     const nomRayon = decodeURIComponent(urlRayon.split('/alimentation/')[1]?.split('/c/')[0] || 'rayon');
     const pageRayon = await context.newPage();
-    const titresDejaVusRayon = new Set();
+    const skusVusRayon = new Set();
 
     try {
-      for (let pageNum = 1; pageNum <= 45; pageNum++) {
+      for (let pageNum = 1; pageNum <= 80; pageNum++) {
         const urlPage = pageNum === 1 ? urlRayon : `${urlRayon}?page=${pageNum}`;
         await pageRayon.goto(urlPage, { waitUntil: 'domcontentloaded', timeout: 35000 });
-        await pageRayon.waitForSelector('a[href*="/p/"]', { timeout: 12000 }).catch(() => {});
+        await pageRayon.waitForFunction(() => document.querySelectorAll('a[href*="/p/"]').length >= 10, { timeout: 15000 }).catch(() => {});
+        await pauseAleatoire(1200, 1800);
         await defilerEtCharger(pageRayon);
 
         const produits = await pageRayon.evaluate(() => {
           const liensProduits = Array.from(document.querySelectorAll('a[href*="/p/"]'));
-          const vus = new Set();
+          const cartesVues = new Set();
           const liste = [];
 
           for (const lien of liensProduits) {
+            const href = lien.getAttribute('href') || '';
+            const skuMatch = href.match(/\/p\/([a-z0-9_-]+)/i);
+            const sku = skuMatch ? skuMatch[1] : '';
+
             const carte = lien.closest('[data-testid*="product"], [class*="product-tile"], [class*="ProductTile"], li, article') || lien.parentElement?.parentElement;
-            if (!carte || vus.has(carte)) continue;
-            vus.add(carte);
+            if (!carte || cartesVues.has(carte)) continue;
+            cartesVues.add(carte);
 
-            const lignes = (carte.innerText || '')
-              .split('\n')
-              .map(l => l.trim())
-              .filter(Boolean);
+            const marque = (carte.querySelector('[data-testid="product-brand"], [class*="brand"]')?.innerText || '').trim();
+            let titre = (carte.querySelector('[data-testid="product-title"]')?.innerText || '').trim();
+            const tailleBrute = (carte.querySelector('[data-testid="product-package-size"], [class*="package"], [class*="size"]')?.innerText || '').trim();
 
-            const prixLignes = lignes.filter(l => /\d+[.,]\d{2}\s*\$/.test(l) && !l.includes('/'));
-            if (prixLignes.length === 0) continue;
+            if (!titre) {
+              const lignes = (carte.innerText || '')
+                .split('\n')
+                .map(l => l.trim())
+                .filter(l =>
+                  l.length > 2 &&
+                  !l.includes('$') &&
+                  !/^(pr[eé]par[eé] au|sponsoris[eé]|nouveau|prix fous|ajouter|en rupture|limite)/i.test(l)
+                );
+              titre = lignes.find(l => l !== marque) || lignes[0] || '';
+            }
 
-            const prixUnitaire = lignes.find(l => /\d+[.,]\d{2}\s*\$\s*\//.test(l)) || '';
-            const titre = (lien.innerText || '').trim() || lignes.find(l => !l.includes('$') && l.length > 3) || '';
-            const marque = carte.querySelector('[data-testid*="brand"], [class*="brand"]')?.innerText?.trim() || '';
-            const formatBrut = carte.querySelector('[data-testid*="package"], [class*="package"], [class*="size"]')?.innerText?.trim() || '';
-            const format = formatBrut.split(',')[0].trim();
-            const img = carte.querySelector('img')?.src || '';
+            const prixSale = (carte.querySelector('[data-testid="sale-price"]')?.innerText || '').trim();
+            const prixReg = (carte.querySelector('[data-testid="regular-price"]')?.innerText || '').trim();
+            const prixWas = (carte.querySelector('[data-testid="was-price"]')?.innerText || '').trim();
 
-            const titreDejaMarque = marque && titre.toLowerCase().startsWith(marque.toLowerCase());
-            const titreDejaFormat = format && titre.toLowerCase().includes(format.toLowerCase());
+            let prixActuelTxt = prixSale || prixReg;
+            let prixRegTxt = prixWas || prixReg;
 
-            const nomComplet = [
-              titreDejaMarque ? '' : marque,
-              titre,
-              titreDejaFormat ? '' : format
-            ]
-              .filter(Boolean)
-              .join(' ')
-              .replace(/\s+/g, ' ')
-              .trim();
+            if (!prixActuelTxt) {
+              const lignesPrix = (carte.innerText || '')
+                .split('\n')
+                .map(l => l.trim())
+                .filter(l => /\d+[.,]\d{2}\s*\$|\$\s*\d+[.,]\d{2}/.test(l) && !l.includes('/'));
+              prixActuelTxt = lignesPrix[0] || '';
+              prixRegTxt = lignesPrix[1] || lignesPrix[0] || '';
+            }
+
+            const imgEl = carte.querySelector('[data-testid="product-image"] img, img');
+            const img = imgEl?.src || imgEl?.getAttribute('data-src') || '';
 
             liste.push({
-              nomComplet,
-              prixActuelTxt: prixLignes[0],
-              prixRegTxt: prixLignes.length > 1 ? prixLignes[1] : '',
-              prixUnitaire,
+              sku,
+              marque,
+              titre,
+              tailleBrute,
+              prixActuelTxt,
+              prixRegTxt,
               image: img.startsWith('http') ? img : ''
             });
           }
           return liste;
         });
 
-        let ajoutesPage = 0;
-        for (const p of produits) {
-          const prix = nettoyerPrix(p.prixActuelTxt);
-          if (!p.nomComplet || !prix || prix < 0.25 || prix > 5000) continue;
+        if (produits.length === 0) {
+          console.log(`   • Provigo / ${nomRayon} : fin (page ${pageNum} vide)`);
+          break;
+        }
 
-          const cle = p.nomComplet.toLowerCase();
-          if (titresDejaVusRayon.has(cle)) continue;
-          titresDejaVusRayon.add(cle);
+        let nouveauxDansRayon = 0;
+        let ajoutesPage = 0;
+
+        for (const p of produits) {
+          if (p.sku && skusVusRayon.has(p.sku)) continue;
+          if (p.sku) skusVusRayon.add(p.sku);
+          nouveauxDansRayon++;
+
+          const prix = nettoyerPrix(p.prixActuelTxt);
+          if (!p.titre || !prix || prix < 0.25 || prix > 5000) continue;
+
+          const format = nettoyerFormat(p.tailleBrute);
+          const prixUnitaire = extrairePrixUnitaire(p.tailleBrute);
+
+          const titreLower = p.titre.toLowerCase();
+          const parties = [];
+          if (p.marque && !titreLower.includes(p.marque.toLowerCase())) parties.push(p.marque);
+          parties.push(p.titre);
+          if (format && !titreLower.includes(format.toLowerCase())) parties.push(format);
+
+          const nomComplet = parties
+            .join(' ')
+            .replace(/\b(pr[eé]par[eé] au canada|pr[eé]par[eé] au qu[eé]bec|sponsoris[eé]|nouveau|prix fous du mois)\b/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          if (!nomComplet) continue;
 
           const prixRegulier = nettoyerPrix(p.prixRegTxt);
           const enSpecial = Boolean(prixRegulier && prixRegulier > prix);
+          const cle = nomComplet.toLowerCase();
 
           if (!catalogue[cle]) catalogue[cle] = { offres: {} };
           catalogue[cle].offres['Provigo'] = {
-            nom: p.nomComplet,
+            nom: nomComplet,
+            sku: p.sku || '',
             prix,
             prixRegulier: prixRegulier || prix,
             enSpecial,
-            prixUnitaire: p.prixUnitaire,
+            prixUnitaire,
             image: p.image,
             rayon: nomRayon,
             maj: new Date().toISOString().split('T')[0]
           };
-          compteurProvigo++;
+
+          if (!p.sku || !skusVusGlobal.has(p.sku)) {
+            if (p.sku) skusVusGlobal.add(p.sku);
+            compteurProvigo++;
+          }
           ajoutesPage++;
         }
 
-        console.log(`   • Provigo / ${nomRayon} (page ${pageNum}) : +${ajoutesPage} nouveaux produits`);
-        if (ajoutesPage === 0) break;
-        await pauseAleatoire(1800, 2800);
+        console.log(`   • Provigo / ${nomRayon} (page ${pageNum}) : +${ajoutesPage} nouveaux produits (trouvés sur la page : ${produits.length})`);
+        if (nouveauxDansRayon === 0 || ajoutesPage === 0) break;
+        await pauseAleatoire(4500, 7500);
       }
     } catch (err) {
       console.log(`   ⚠️ Rayon ${nomRayon} arrêté (${err.message.split('\n')[0]})`);
@@ -182,5 +265,5 @@ async function defilerEtCharger(page) {
 
   await browser.close();
   try { process.kill(processusChrome.pid); } catch {}
-  console.log(`\n✅ Provigo terminé : ${compteurProvigo} articles enregistrés. Total catalogue : ${Object.keys(catalogue).length}`);
+  console.log(`\n✅ Provigo terminé : ${compteurProvigo} articles uniques enregistrés. Total catalogue : ${Object.keys(catalogue).length}`);
 })();
